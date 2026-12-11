@@ -280,6 +280,15 @@
     copen: { front: true, anc: "ankle2", at: [40, 125], d: 1.2, hold: 0.8, f: [{ rot: 66, a1: 90, f1: 0, a2: 20, f2: -60 }, { rot: 74, a1: 90, f1: 0, a2: 20, f2: -60 }],
       props: [{ k: "rect", x: 14, y: 130, w: 44, h: 6 }, { k: "rect", x: 20, y: 136, w: 5, h: 14 }, { k: "rect", x: 47, y: 136, w: 5, h: 14 }],
       c: "Side plank with your top leg on a bench and your forearm on the floor. Lift your hips so your body is straight and hold." },
+    bent_calf: { anc: "toe1", at: [124, 124], d: 1.3, hold: 0.3, f: [{ l1: 22, s1: -22, l2: -10, s2: -80, ft1: 115 }, { l1: 22, s1: -22, l2: -10, s2: -80, ft1: 52 }],
+      props: [{ k: "rect", x: 104, y: 127, w: 40, h: 23 }, { k: "db", v: true }],
+      c: "Stand on one foot on the edge of a step, knee bent. Rise as high as you can, then lower slowly until your heel is below the step." },
+    slow_calf: { anc: "toe1", at: [124, 124], d: 1.4, hold: 0.3, f: [{ l2: -10, s2: -80, ft1: 52, a1: 120, f1: 110 }, { l2: -10, s2: -80, ft1: 118, a1: 120, f1: 110 }],
+      props: [{ k: "rect", x: 104, y: 127, w: 40, h: 23 }, { k: "line", p: [168, 0, 168, 150], w: 6 }],
+      c: "One foot on the edge of a step, knee straight, hand on a wall. Rise up, then take 3 full seconds to lower your heel below the step." },
+    calf_hold: { anc: "toe1", at: [124, 124], d: 1.4, hold: 1.2, f: [{ l1: 22, s1: -22, l2: -10, s2: -80, ft1: 72, a1: 110, f1: 100 }, { l1: 22, s1: -22, l2: -10, s2: -80, ft1: 66, a1: 110, f1: 100 }],
+      props: [{ k: "rect", x: 104, y: 127, w: 40, h: 23 }, { k: "line", p: [166, 0, 166, 150], w: 6 }],
+      c: "One foot on a step, knee bent, heel lifted a little. Hold still and push hard into the step. Hand on a wall for balance." },
     hipflex: { anc: "knee2", at: [84, 146], d: 1.6, hold: 0.8, f: [{ t: 178, l1: 82, s1: 5, l2: -5, s2: -90, a1: -30, f1: 40 }, { t: 178, l1: 94, s1: -10, l2: -25, s2: -90, a1: -30, f1: 40 }],
       c: "Back knee on the floor. Squeeze your glute on that side and shift your hips forward until you feel the front of the hip stretch." },
     ham: { anc: "ankle2", at: [70, 146], d: 1.6, hold: 0.8, f: [{ l1: 70, s1: 70, l2: 0, s2: 0, a1: 20, f1: 20 }, { t: 130, l1: 70, s1: 70, l2: 0, s2: 0, a1: 45, f1: 55 }],
@@ -310,6 +319,7 @@
     "Wall catches: W-grip at chest and above head": "catch", "Low scoops (ground balls)": "scoop", "Footwork: shuffle 5 m and back in set position": "footwork", "Diving saves": "dive",
     "Reaction saves: partner throws or kicks from 8–10 m": "react", "High balls: jump off one leg, knee up, catch at the highest point": "high", "Distribution: goal kicks, throws and rolls": "throw",
     "Goblet lateral lunge (each side)": "lat_lunge", "Med ball rotational throw (each side)": "rot_throw", "Med ball slam": "slam", "Pallof press (each side)": "pallof", "Face pull": "face_pull", "Farmer's carry": "farmer", "Copenhagen plank, top leg on a bench": "copen",
+    "Single-leg bent-knee calf raise (each leg)": "bent_calf", "Slow single-leg calf raise off a step (each leg)": "slow_calf", "Calf hold on a step, knee bent": "calf_hold",
     "Kneeling hip flexor stretch": "hipflex", "Hamstring stretch, heel on a bench": "ham", "Side lunge hold (inner thigh)": "sidelunge", "90-90 hip switches": "ninety",
     "Calf and ankle stretch at a wall": "calfwall", "Open book (upper back rotation)": "openbook", "Doorway chest and shoulder stretch": "door"
   };
