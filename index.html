@@ -138,8 +138,8 @@ td input{min-height:40px;padding:6px 8px;text-align:right;width:76px}
 const PLAN={
  1:{n:"Upper",c:"var(--red)",ex:[["Barbell bench press",3,5,6,"2–3","bench"],["Barbell row",3,6,8,"2"],["Lat pulldown",3,8,10,"2"],["Seated dumbbell shoulder press",2,8,10,"2"],["Lateral raise",3,12,15,"1"],["EZ-bar curl",2,8,12,"1"],["Triceps pushdown",2,10,12,"1"]]},
  2:{n:"Lower",c:"var(--blue)",ex:[["Back squat",3,8,8,"3","squat"],["Romanian deadlift",3,8,10,"2–3"],["Leg press",2,10,12,"1–2"],["Lying leg curl",2,10,12,"1"],["Standing calf raise",3,10,15,"1"],["Cable crunch",3,10,15,"1"]]},
- 4:{n:"Push",c:"var(--yel)",ex:[["Incline dumbbell press",3,8,12,"2"],["Machine shoulder press",3,8,10,"2"],["Cable fly or pec deck",2,12,15,"1"],["Lateral raise",3,12,15,"1"],["Overhead triceps extension",3,10,15,"1"],["Assisted dips",2,8,12,"2"]]},
- 5:{n:"Pull",c:"var(--grn)",ex:[["Pull-ups (assisted if needed)",3,6,10,"2"],["Seated cable row",3,10,12,"1–2"],["Single-arm dumbbell row",2,10,12,"1–2"],["Rear delt fly",3,12,15,"1"],["Incline dumbbell curl",3,10,12,"1"],["Hammer curl",2,10,12,"1"]]},
+ 4:{n:"Push",c:"var(--yel)",ex:[["Incline dumbbell press",3,8,12,"2"],["Machine shoulder press",3,8,10,"2"],["Cable fly or pec deck",2,12,15,"1"],["Lateral raise",3,12,15,"1"],["Overhead triceps extension",3,10,15,"1"],["Push-ups, hands on a bench",3,8,12,"2","","","Use a lower bench today"]]},
+ 5:{n:"Pull",c:"var(--grn)",ex:[["Assisted pull-ups (machine or band)",3,6,10,"2","","","Use less assistance today"],["Seated cable row",3,10,12,"1–2"],["Single-arm dumbbell row",2,10,12,"1–2"],["Rear delt fly",3,12,15,"1"],["Incline dumbbell curl",3,10,12,"1"],["Hammer curl",2,10,12,"1"],["Negative pull-ups (lower in 5 s)",3,3,5,"2"]]},
  6:{n:"Legs",c:"var(--blk)",ex:[["Deadlift",3,5,5,"3–4","dead"],["Bulgarian split squat (each leg)",3,8,10,"2"],["Hip thrust",3,8,12,"1–2"],["Leg extension",2,12,15,"1"],["Seated leg curl",2,10,15,"1"],["Seated calf raise",3,12,15,"1"],["Hanging knee raise",3,10,15,"1"],["Slow single-leg calf raise off a step (each leg)",3,8,10,"2"]]}
 };
 PLAN[3]={n:"Keeper",c:"var(--org)",ex:[["Goblet lateral lunge (each side)",3,8,10,"2"],["Med ball rotational throw (each side)",3,6,6,"—"],["Med ball slam",3,8,8,"—"],["Pallof press (each side)",3,10,12,"2"],["Face pull",3,12,15,"1"],["Farmer's carry",3,30,30,"2","","30 m"],["Single-leg bent-knee calf raise (each leg)",3,12,15,"1"]]};
@@ -172,7 +172,7 @@ const TIPS={
  dead:"Weeks 1–2: light only (empty bar plus small plates), RIR 3–4. Weeks 3–4: add 5–10 kg a session only if your back stays flat. Bar over the middle of your foot, hips back, back flat, push the floor away, squeeze your glutes at the top, don't lean back. If your lower back rounds or hurts, do Romanian deadlifts instead."
 };
 const FOCUS=["Week 1: learn the lifts and find your working weights. Stay at RIR 3 on everything.","Week 2: train at the RIR shown for each exercise.","Week 3: add weight wherever you hit the top of the rep range on all sets last week.","Week 4: beat your week-3 numbers."];
-const MAIN=[["Bench press",1,0],["Back squat",2,0],["Deadlift",6,0],["Barbell row",1,1],["Romanian deadlift",2,1],["Incline DB press",4,0],["Machine shoulder press",4,1],["Pull-ups",5,0]];
+const MAIN=[["Bench press",1,0],["Back squat",2,0],["Deadlift",6,0],["Barbell row",1,1],["Romanian deadlift",2,1],["Incline DB press",4,0],["Machine shoulder press",4,1],["Assisted pull-ups (assist kg, lower is better)",5,0,1],["Push-ups on a bench (reps)",4,5]];
 const KEY="gym-tracker-v1";
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -251,7 +251,7 @@ function renderTop(){
   document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.tab===V.tab));
   drawBar()}
 function lastHint(i,e){if(V.week<2)return"";const prev=getLog(V.week-1,V.day);const ps=prev?.sets?.[i];if(!ps)return"";
-  let ok=true;for(let j=0;j<e[1];j++){const s=ps[j];if(!s||!s.d||+s.r<e[3])ok=false}return ok?`<span class="hint">Add weight today</span>`:""}
+  let ok=true;for(let j=0;j<e[1];j++){const s=ps[j];if(!s||!s.d||+s.r<e[3])ok=false}return ok?`<span class="hint">${e[7]||"Add weight today"}</span>`:""}
 const OPEN=new Set();
 function howHTML(name,tip,id){const A=window.ANIM,key=A?A.keyFor(name):null,xt=key&&window.XTIPS?window.XTIPS[key]:null;if(!key&&!tip)return"";
   return`<details class="how" data-anim="${key||""}" data-id="${id}"${OPEN.has(id)?" open":""}><summary>Show me how + tips</summary>${key?`<div class="anim"><svg viewBox="0 -40 220 200" role="img" aria-label="Animation: ${esc(name)}"></svg></div><p class="tip">${A.cue(key)}</p>`:""}${tip?`<p class="tip">${tip}</p>`:""}${xt?`<div class="xt"><h4>Form check</h4><ul>${xt.f.map(x=>`<li>${x}</li>`).join("")}</ul><h4>Get more from it</h4><ul>${xt.m.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}</details>`}
@@ -289,12 +289,12 @@ function workView(){const p=PLAN[V.day];
   h+=`<p class="note">Grey numbers are what you did last week. Tick a set and the rest timer starts.</p>`;
   return h}
 function nextSession(){for(let k=1;k<=7;k++){const d=(V.day+k)%7;if(PLAN[d])return DAYS.find(z=>z[0]===d)[1]+", "+PLAN[d].n}return""}
-function best(w,d,i){const s=getLog(w,d)?.sets?.[i];if(!s)return"–";let b=null;
-  s.forEach(x=>{if(!x||!x.d)return;const kg=parseFloat(x.kg)||0,r=parseInt(x.r)||0;if(!b||kg>b.kg||(kg===b.kg&&r>b.r))b={kg,r}});
+function best(w,d,i,low){const s=getLog(w,d)?.sets?.[i];if(!s)return"–";let b=null;
+  s.forEach(x=>{if(!x||!x.d)return;const kg=parseFloat(x.kg)||0,r=parseInt(x.r)||0;if(!b||(low?kg<b.kg:kg>b.kg)||(kg===b.kg&&r>b.r))b={kg,r}});
   return b?(b.kg?b.kg+" × "+b.r:"× "+b.r):"–"}
 function progView(){
   let h=`<h2 style="margin-top:18px">Best set each week</h2><div class="scroll"><table><thead><tr><th>Lift</th><th>W1</th><th>W2</th><th>W3</th><th>W4</th></tr></thead><tbody>`;
-  MAIN.forEach(([n,d,i])=>{h+=`<tr><td>${n}</td>`+[1,2,3,4].map(w=>`<td>${best(w,d,i)}</td>`).join("")+`</tr>`});
+  MAIN.forEach(([n,d,i,low])=>{h+=`<tr><td>${n}</td>`+[1,2,3,4].map(w=>`<td>${best(w,d,i,low)}</td>`).join("")+`</tr>`});
   h+=`<tr><td>Sessions done</td>`+[1,2,3,4].map(w=>`<td>${IDS.filter(d=>progress(w,d)>=1).length} / 6</td>`).join("")+`</tr>`;
   h+=`<tr><td>Bodyweight (kg)</td>`+[1,2,3,4].map(w=>`<td><input id="bw-${w}" inputmode="decimal" data-bw="${w}" value="${esc(S.bw[w]??"")}" aria-label="Week ${w} bodyweight"></td>`).join("")+`</tr></tbody></table></div>`;
   h+=`<p class="note">Best set = heaviest ticked set (weight × reps). Weigh yourself at the same time each week, in the morning.</p>`;
@@ -307,6 +307,7 @@ function guideView(){const st=S.start||ymd(mondayOf(new Date()));
   <h3>Growing and tall</h3><ul><li>Achilles and calves: mild stiffness is normal when you start. If it hurts more than 3 out of 10, or is worse the next morning, skip the calf work and jumps for a few days.</li><li>Pain just below the kneecap or at the back of the heel is common in tall, growing teens. If you feel it, stop the jumps and sprints and see a doctor or physio.</li></ul>
   <h3>Flexibility</h3><ul><li>Moving warm-up before training, held stretches after. Do the stretch list every day, Sunday included.</li><li>Ease into mild tension and breathe. Never bounce or push into pain.</li></ul>
   <h3>Make every rep count</h3><ul><li><b>Control the way down.</b> Take 2–3 seconds to lower the weight. The lowering builds muscle as much as the lifting.</li><li><b>Full range of motion.</b> A full rep with less weight beats a half rep with more.</li><li><b>Feel the muscle working.</b> Think about the muscle you're training, not just moving the weight.</li><li><b>Beat your last session.</b> One more rep or a little more weight than last week is how you get stronger. Your grey numbers show what to beat.</li><li><b>Rest the full time</b> on heavy lifts, jumps and sprints so every set is good quality.</li><li><b>Don't rush between exercises</b> on your phone. Keep the session to about 60–75 minutes.</li></ul>
+  <h3>Building up to pull-ups and push-ups</h3><ul><li><b>Pull-ups:</b> on the assisted machine, the kg is the help it gives you, so a lower number means you're stronger. Negative pull-ups build the strength for your first real one: when you can lower slowly for 8 seconds, 5 times, try a full pull-up.</li><li><b>Push-ups:</b> start with your hands on a bench, or on a Smith machine bar at hip height. When 3 × 12 feels easy, go one step lower. Push-ups on the floor are the goal.</li></ul>
   <h3>Food and sleep</h3><ul><li>Protein about 130–165 g a day, some at every meal.</li><li>Eat around what keeps your weight steady. No crash diets.</li><li>Sleep 8–10 hours.</li><li>No supplements needed. Never steroids or SARMs. Ask a parent or doctor before taking anything.</li></ul>
   <h3>Back off when</h3><ul><li>You're sore for more than 3 days, tired all the time, sleeping badly or your lifts go backwards: take an extra rest day.</li><li>Sharp or joint pain: stop that exercise and swap it.</li></ul></div>`}
 let clearArm=0;
