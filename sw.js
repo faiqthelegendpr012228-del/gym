@@ -1,4 +1,4 @@
-const CACHE = "gym-tracker-v6";
+const CACHE = "gym-tracker-v7";
 const ASSETS = ["./", "./index.html", "./anims.js", "./tips.js", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
@@ -7,7 +7,7 @@ self.addEventListener("install", e => {
 
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => k !== CACHE && k.startsWith("gym-tracker-v")).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -20,6 +20,9 @@ self.addEventListener("fetch", e => {
 
   // Pages: try the network for updates, fall back to the saved copy when offline.
   if (req.mode === "navigate") {
+    // Only this app's own page: another app in a sub-folder has its own worker.
+    const home = new URL("./", self.location).pathname;
+    if (url.pathname !== home && url.pathname !== home + "index.html") return;
     e.respondWith(fetch(req)
       .then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put("./index.html", copy)); return res; })
       .catch(() => caches.match("./index.html")));
