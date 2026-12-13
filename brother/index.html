@@ -120,7 +120,7 @@ td input{min-height:40px;padding:6px 8px;text-align:right;width:76px}
     <button class="tab" role="tab" id="t-guide" data-tab="guide">Guide</button>
   </div>
   <main id="main"></main>
-  <p class="note" id="sync">Saved on this iPhone. Works offline.</p>
+  <p class="note" id="sync">Saved on this phone. Works offline.</p>
 </div>
 <div class="timer" id="timer" role="timer" aria-live="polite">
   <div class="tin">
@@ -313,7 +313,7 @@ function progView(){
   return h}
 function guideView(){const st=S.start||ymd(mondayOf(new Date()));
   return`<div class="guide"><h3>Week 1 started on</h3><input id="start" type="date" value="${esc(st)}" style="max-width:220px;padding-right:12px"><p class="note">This sets which week is "this week". It's set on its own the first time you tick a set.</p>
-  <h3>Backup</h3><p class="note" style="margin:4px 0">Your log lives on this iPhone only. Copy a backup now and then and paste it into your Notes app.</p><div class="row"><button class="btn" id="bk-copy">Copy backup</button><button class="btn ghost" id="bk-show">Restore a backup</button></div><p class="note" id="bk-msg"></p><div id="bk-box" hidden><textarea id="bk-text" rows="4" style="width:100%;font:16px/1.4 Barlow,system-ui;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:9px;padding:10px" placeholder="Paste your backup here"></textarea><button class="btn" id="bk-load" style="margin-top:8px">Restore</button></div>
+  <h3>Backup</h3><p class="note" style="margin:4px 0">Your log lives on this phone only. Copy a backup now and then and paste it into a notes app.</p><div class="row"><button class="btn" id="bk-copy">Copy backup</button><button class="btn ghost" id="bk-show">Restore a backup</button></div><p class="note" id="bk-msg"></p><div id="bk-box" hidden><textarea id="bk-text" rows="4" style="width:100%;font:16px/1.4 Barlow,system-ui;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:9px;padding:10px" placeholder="Paste your backup here"></textarea><button class="btn" id="bk-load" style="margin-top:8px">Restore</button></div>
   <h3>First time in the gym</h3><ul><li>In week 1, ask a member of staff to show you how to set up each machine.</li><li>Start lighter than you think. Learning the movement comes first, weight comes later.</li><li>Being sore for 1–2 days after your first sessions is normal. It gets much less after week 1.</li><li>Don't copy what other people lift. Only beat your own numbers.</li></ul>
   <h3>The rules</h3><ul><li><b>RIR</b> = how many more good reps you could have done. RIR 2: stop with 2 good reps left.</li><li><b>Rest:</b> 2:00 on the first exercise, 1:30 on the rest.</li><li><b>Add weight</b> when you hit the top of the rep range on every set: the smallest step on dumbbells and machines.</li><li><b>At 15:</b> no 1-rep max attempts and never train to failure.</li></ul>
   <h3>Your week</h3><ul><li><b>Mon and Thu:</b> full body. Every muscle gets trained twice a week.</li><li><b>Wed:</b> striker day. Speed, turning, single-leg strength and shooting power.</li><li><b>Sat:</b> basketball day. Jumping, quick feet, passing power and landing.</li><li><b>Tue, Fri and Sun:</b> rest. Light ball practice is fine.</li></ul>
