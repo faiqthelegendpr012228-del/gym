@@ -149,9 +149,9 @@ Object.assign(window.XTIPS||{},{
 <script>
 {
 const PLAN={
- 1:{n:"Full body A",c:"var(--red)",ex:[["Goblet squat",3,8,12,"2","goblet"],["Machine chest press",3,8,12,"2"],["Lat pulldown",3,8,12,"2"],["Dumbbell Romanian deadlift",3,8,12,"2","rdl"],["Seated dumbbell shoulder press",2,8,12,"2"],["Hammer curl",2,10,12,"1–2"],["Overhead triceps extension",2,10,12,"1–2"],["Dead bug (each side)",2,6,10,"2"]]},
+ 1:{n:"Full body A",c:"var(--red)",ex:[["Goblet squat",3,8,12,"2","goblet"],["Push-ups, hands on a bench",3,8,12,"2","","","Use a lower bench today"],["Assisted pull-ups (machine or band)",3,6,10,"2","","","Use less assistance today"],["Dumbbell Romanian deadlift",3,8,12,"2","rdl"],["Seated dumbbell shoulder press",2,8,12,"2"],["Hammer curl",2,10,12,"1–2"],["Assisted dips (machine or band)",3,6,10,"2","","","Use less assistance today"],["Dead bug (each side)",2,6,10,"2"]]},
  3:{n:"Striker",c:"var(--grn)",ex:[["Bulgarian split squat (each leg)",3,8,10,"2","split"],["Step-up with knee drive (each leg)",3,8,10,"2"],["Med ball rotational throw (each side)",3,6,6,"—"],["Nordic hamstring curl (lower slowly)",2,3,5,"2","","","Lower more slowly today"],["Cable knee drive (each leg)",2,10,12,"2"],["Pallof press (each side)",3,10,12,"2"],["Single-leg bent-knee calf raise (each leg)",2,12,15,"1–2"]]},
- 4:{n:"Full body B",c:"var(--blue)",ex:[["Leg press",3,10,12,"2"],["Push-ups, hands on a bench",3,8,12,"2","","","Use a lower bench today"],["Seated cable row",3,10,12,"2"],["Hip thrust",3,10,12,"2"],["Lateral raise",2,12,15,"1–2"],["Seated leg curl",2,10,12,"1–2"],["EZ-bar curl",2,10,12,"1–2"],["Triceps pushdown",2,10,12,"1–2"]]},
+ 4:{n:"Full body B",c:"var(--blue)",ex:[["Leg press",3,10,12,"2"],["Negative push-ups from the floor (lower in 5 s)",3,3,5,"2","","","Lower more slowly today"],["Seated cable row",3,10,12,"2"],["Hip thrust",3,10,12,"2"],["Lateral raise",2,12,15,"1–2"],["Seated leg curl",2,10,12,"1–2"],["Negative pull-ups (lower in 5 s)",3,3,5,"2","","","Lower more slowly today"],["Negative dips (lower in 5 s)",3,3,5,"2","","","Lower more slowly today"]]},
  6:{n:"Basket\u00adball",c:"var(--org)",ex:[["Goblet lateral lunge (each side)",3,8,10,"2"],["Med ball chest pass against a wall",3,8,8,"—"],["Single-arm dumbbell row",3,10,12,"2"],["Med ball slam",3,8,8,"—"],["Face pull",2,12,15,"1–2"],["Slow single-leg calf raise off a step (each leg)",3,8,10,"2"],["Farmer's carry",3,30,30,"2","","30 m"]]}
 };
 const D=(n,a,b,rest,tip)=>({n,a,b,rest,tip});
@@ -172,9 +172,11 @@ const PRE={
 };
 const CALF=D("Calf hold on a step, knee bent",[2,"30 s each leg"],[3,"30 s each leg"],45,"Holding still under load builds a stiffer, springier Achilles tendon.");
 const COPEN=[D("Copenhagen plank, top leg on a bench",[2,"15 s each side"],[3,"20 s each side"],45,"Use the easy version: knee on the bench, not your foot. Strong inner thighs protect your groin when you shoot and stretch for the ball."),CALF];
+const GOAL=[D("Push-up from the floor",[1,"try 1"],[1,"try 1"],60,"Full push-up: chest to the floor and back up, body straight."),D("Pull-up",[1,"try 1"],[1,"try 1"],90,"From a dead hang with straight arms until your chin is over the bar. No kicking."),D("Dip",[1,"try 1"],[1,"try 1"],90,"From straight arms down until your upper arms are level with the floor, then back up.")];
 const MOB=[["Kneeling hip flexor stretch","2 × 30 s each side"],["Hamstring stretch, heel on a bench","2 × 30 s each leg"],["Side lunge hold (inner thigh)","2 × 30 s each side"],["90-90 hip switches","8 each side"],["Calf and ankle stretch at a wall","2 × 30 s each leg"],["Open book (upper back rotation)","8 each side"],["Doorway chest and shoulder stretch","2 × 30 s"]].map(([n,t])=>D(n,[1,t],[1,t],0));
 function blocks(d){const o=[];if(PRE[d])o.push({id:"p",t:PRE[d].t,s:PRE[d].s,items:PRE[d].items});
   if(d===3)o.push({id:"c",t:"Groin and Achilles",s:"Strikers sprint, stretch and shoot all game. This keeps your groin and Achilles strong.",items:COPEN});
+  if(d===4)o.unshift({id:"g",t:"Goal check",s:"Your goal this month: 1 push-up, 1 pull-up and 1 dip. Before the weights, try one full rep of each. Tick it only if you did it with good form. If not, that's fine: the slow lowering work below is what gets you there.",items:GOAL});
   if(d===6)o.push({id:"c",t:"Achilles",s:"Lots of jumping loads your Achilles tendon. This makes it stronger and springier.",items:[CALF]});
   o.push({id:"m",t:"Stretch (10 min)",s:"Every day, after training. Ease into a mild stretch, never bounce or push into pain.",items:MOB});return o}
 const DAYS=[[1,"Mon"],[2,"Tue"],[3,"Wed"],[4,"Thu"],[5,"Fri"],[6,"Sat"],[0,"Sun"]];
@@ -183,8 +185,8 @@ const TIPS={
  rdl:"Start light (two dumbbells of about 8–10 kg). Hips go back, not down. If you feel it in your lower back instead of the back of your thighs, use less weight and ask a coach to check your form.",
  split:"Weeks 1–2: bodyweight only, with a hand on a rack for balance if you need it. Weeks 3–4: hold light dumbbells once 10 reps each leg feel easy."
 };
-const FOCUS=["Week 1: learn every exercise with light weights. Stop every set with 3–4 easy reps left. The app remembers your weights for next week.","Week 2: same exercises, a little heavier. Train at the RIR shown for each exercise.","Week 3: add weight wherever you hit the top of the rep range on all sets last week.","Week 4: beat your week-3 numbers."];
-const MAIN=[["Goblet squat",1,0],["Machine chest press",1,1],["Lat pulldown",1,2],["DB Romanian deadlift",1,3],["Bulgarian split squat",3,0],["Leg press",4,0],["Seated cable row",4,2],["Push-ups on a bench (reps)",4,1]];
+const FOCUS=["Week 1: learn every exercise with light weights. Stop every set with 3–4 easy reps left. The app remembers your weights for next week.","Week 2: same exercises, a little heavier. Train at the RIR shown for each exercise.","Week 3: add weight wherever you hit the top of the rep range on all sets last week.","Week 4: beat your week-3 numbers. Thursday's goal check is the big one: 1 push-up, 1 pull-up and 1 dip."];
+const MAIN=[["Goblet squat",1,0],["Push-ups on a bench (reps)",1,1],["Assisted pull-ups (assist kg, lower is better)",1,2,1],["Assisted dips (assist kg, lower is better)",1,6,1],["DB Romanian deadlift",1,3],["Bulgarian split squat",3,0],["Leg press",4,0],["Seated cable row",4,2]];
 const KEY="gym-tracker-brother-v1";
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -201,7 +203,7 @@ const lk=(w,d)=>"w"+w+"-d"+d;
 function getLog(w,d,make){const k=lk(w,d);if(!S.logs[k]&&make){S.logs[k]={key:k,sets:{},dr:{},t0:0,t1:0,at:0}}return S.logs[k]}
 function setOf(log,i,j){log.sets[i]=log.sets[i]||[];log.sets[i][j]=log.sets[i][j]||{kg:"",r:"",d:false};return log.sets[i][j]}
 function progress(w,d){const p=PLAN[d];if(!p)return 0;const log=getLog(w,d);let tot=0,dn=0;p.ex.forEach((e,i)=>{tot+=e[1];for(let j=0;j<e[1];j++)if(log?.sets?.[i]?.[j]?.d)dn++});
-  blocks(d).forEach(b=>b.items.forEach((it,k)=>{const n=(w<=2?it.a:it.b)[0];tot+=n;for(let s=0;s<n;s++)if(log?.dr?.[b.id+"-"+k]?.[s])dn++}));return tot?dn/tot:0}
+  blocks(d).filter(b=>b.id!=="g").forEach(b=>b.items.forEach((it,k)=>{const n=(w<=2?it.a:it.b)[0];tot+=n;for(let s=0;s<n;s++)if(log?.dr?.[b.id+"-"+k]?.[s])dn++}));return tot?dn/tot:0}
 const IDS=Object.keys(PLAN).map(Number).sort((a,b)=>a-b);
 
 /* ---------- saving: this phone first, then your private cloud copy ---------- */
@@ -285,7 +287,7 @@ function workView(){const p=PLAN[V.day];
   else h+=`Tick your first set to start the clock`;
   h+=`</div></div><details class="warm"><summary>Warm-up first (8–10 min)</summary><ul>${WARM.map(x=>`<li>${x}</li>`).join("")}</ul></details>`;
   const bl=blocks(V.day);
-  bl.filter(b=>b.id==="p").forEach(b=>h+=drillHTML(b,log,V.week));
+  bl.filter(b=>b.id==="p"||b.id==="g").forEach(b=>h+=drillHTML(b,log,V.week));
   if(p.ex.length)h+=`<h2 class="blk">Weights</h2>`;
   p.ex.forEach((e,i)=>{const rest=i===0?120:90;
     h+=`<section class="ex"><h3>${esc(e[0])} <span class="tgt">${e[1]} × ${e[6]||(e[2]===e[3]?e[2]:e[2]+"–"+e[3])} · ${e[4]==="—"?"full power":"RIR "+e[4]} · rest ${mmss(rest)}</span>${lastHint(i,e)}</h3><div class="sets">`;
@@ -296,7 +298,7 @@ function workView(){const p=PLAN[V.day];
       <label><input id="r-${i}-${j}" inputmode="numeric" data-i="${i}" data-j="${j}" data-f="r" value="${esc(s.r)}" placeholder="${esc(phr)}" aria-label="${esc(e[0])} set ${j+1} reps"><span>reps</span></label>
       <button class="tick" data-i="${i}" data-j="${j}" data-rest="${rest}" aria-pressed="${s.d}" aria-label="Set ${j+1} done">✓</button></div>`}
     h+=`</div>${howHTML(e[0],e[5]?TIPS[e[5]]:"",V.day+"-L"+i)}</section>`});
-  bl.filter(b=>b.id!=="p").forEach(b=>h+=drillHTML(b,log,V.week));
+  bl.filter(b=>b.id!=="p"&&b.id!=="g").forEach(b=>h+=drillHTML(b,log,V.week));
   h+=`<div class="foot">${log.t0&&!log.t1?`<button class="btn" id="finish">Finish workout</button>`:"<span></span>"}<button class="btn ghost" id="clear">Clear this day</button></div>`;
   h+=`<p class="note">Grey numbers are what you did last week. Tick a set and the rest timer starts.</p>`;
   return h}
@@ -307,6 +309,7 @@ function best(w,d,i,low){const s=getLog(w,d)?.sets?.[i];if(!s)return"–";let b=
 function progView(){
   let h=`<h2 style="margin-top:18px">Best set each week</h2><div class="scroll"><table><thead><tr><th>Lift</th><th>W1</th><th>W2</th><th>W3</th><th>W4</th></tr></thead><tbody>`;
   MAIN.forEach(([n,d,i,low])=>{h+=`<tr><td>${n}</td>`+[1,2,3,4].map(w=>`<td>${best(w,d,i,low)}</td>`).join("")+`</tr>`});
+  GOAL.forEach((g,k)=>{h+=`<tr><td>Goal: ${g.n.toLowerCase()}</td>`+[1,2,3,4].map(w=>`<td>${getLog(w,4)?.dr?.["g-"+k]?.[0]?"✓ done":"–"}</td>`).join("")+`</tr>`});
   h+=`<tr><td>Sessions done</td>`+[1,2,3,4].map(w=>`<td>${IDS.filter(d=>progress(w,d)>=1).length} / ${IDS.length}</td>`).join("")+`</tr>`;
   h+=`<tr><td>Bodyweight (kg)</td>`+[1,2,3,4].map(w=>`<td><input id="bw-${w}" inputmode="decimal" data-bw="${w}" value="${esc(S.bw[w]??"")}" aria-label="Week ${w} bodyweight"></td>`).join("")+`</tr></tbody></table></div>`;
   h+=`<p class="note">Best set = heaviest ticked set (weight × reps). Weigh yourself at the same time each week, in the morning.</p>`;
@@ -323,7 +326,7 @@ function guideView(){const st=S.start||ymd(mondayOf(new Date()));
   <h3>Growing and tall</h3><ul><li>Achilles and calves: mild stiffness is normal when you start. If it hurts more than 3 out of 10, or is worse the next morning, skip the calf work and jumps for a few days.</li><li>Pain just below the kneecap or at the back of the heel is common in tall, growing teens. If you feel it, stop the jumps and sprints and see a doctor or physio.</li></ul>
   <h3>Flexibility</h3><ul><li>Moving warm-up before training, held stretches after. Do the stretch list every day, Sunday included.</li><li>Ease into mild tension and breathe. Never bounce or push into pain.</li></ul>
   <h3>Make every rep count</h3><ul><li><b>Control the way down.</b> Take 2–3 seconds to lower the weight. The lowering builds muscle as much as the lifting.</li><li><b>Full range of motion.</b> A full rep with less weight beats a half rep with more.</li><li><b>Feel the muscle working.</b> Think about the muscle you're training, not just moving the weight.</li><li><b>Beat your last session.</b> One more rep or a little more weight than last week is how you get stronger. Your grey numbers show what to beat.</li><li><b>Rest the full time</b> on heavy lifts, jumps and sprints so every set is good quality.</li><li><b>Don't rush between exercises</b> on your phone. Keep the session to about 60–75 minutes.</li></ul>
-  <h3>Push-ups</h3><ul><li>Start with your hands on a bench, or on a Smith machine bar at hip height. When 3 × 12 feels easy, go one step lower. Push-ups on the floor are the goal.</li></ul>
+  <h3>Month goal: 1 push-up, 1 pull-up, 1 dip</h3><ul><li><b>Monday</b> builds strength with help: push-ups with your hands on a bench, and pull-ups and dips on the assisted machine. On the machine, the kg is the help it gives you, so a lower number means you're stronger.</li><li><b>Thursday</b> trains the full movement without help, by lowering slowly: 5 seconds down for push-ups, pull-ups and dips. Lowering builds strength faster than anything else when you can't do the full rep yet.</li><li><b>Each week:</b> use a lower bench for push-ups when 3 × 12 is easy, take less help on the machines when you reach 10 reps, and lower more slowly on Thursday.</li><li><b>Goal check</b> every Thursday: try one full rep of each and tick it when you can.</li><li>No assisted machine? Loop a resistance band over the bar and put your knee or foot in it.</li><li>Push-ups and dips usually come within the month. The first pull-up can take a few weeks longer for some people. If it isn't there yet, keep going with the same plan.</li></ul>
   <h3>Food and sleep</h3><ul><li>You're tall and light, so eating enough matters as much as training. Eat 3 meals and 2 snacks a day.</li><li>Protein about 100–130 g a day, some at every meal: meat, fish, eggs, milk, yoghurt, beans.</li><li>Aim to gain about 0.25–0.5 kg a week. If your weight doesn't move for 2 weeks, eat a bit more.</li><li>Sleep 8–10 hours.</li><li>No supplements needed. Never steroids or SARMs. Ask a parent or doctor before taking anything.</li></ul>
   <h3>Back off when</h3><ul><li>You're sore for more than 3 days, tired all the time, sleeping badly or your lifts go backwards: take an extra rest day.</li><li>Sharp or joint pain: stop that exercise and swap it.</li></ul></div>`}
 let clearArm=0;

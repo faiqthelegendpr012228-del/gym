@@ -324,6 +324,11 @@
       c: "Take 2–3 steps, jump off one foot and drive the other knee up, reaching the ball up as high as you can like you're laying it in." },
     slide: { front: true, anc: "floor", at: [60], d: 0.9, f: [{ l1: 26, s1: -16, l2: 26, s2: -16, a1: 70, f1: 120, a2: 70, f2: 120 }, { dx: 50, l1: 36, s1: -10, l2: 16, s2: -20, a1: 70, f1: 120, a2: 70, f2: 120 }, { dx: 100, l1: 26, s1: -16, l2: 26, s2: -16, a1: 70, f1: 120, a2: 70, f2: 120 }],
       c: "Low defensive stance, hands up and wide. Slide sideways 5 m and back, pushing off the trailing foot. Feet never cross or touch." },
+    neg_push: { anc: "hand1", at: [152, 144], mode: "loop", d: 2.6, hold: 0.5, f: [{ t: 117, l1: -63, s1: -63, a1: 0, f1: 0 }, { t: 104, l1: -76, s1: -76, a1: -80, f1: 30 }],
+      c: "Hands on the floor just wider than your shoulders, body straight from head to heels. Lower your chest to the floor as slowly as you can, about 5 seconds. Drop your knees to get back up." },
+    neg_dip: { anc: "hand1", at: [112, 92], mode: "loop", d: 2.6, hold: 0.5, f: [{ t: 172, a1: 2, f1: 2, l1: 5, s1: -50 }, { t: 160, a1: -80, f1: 0, l1: 15, s1: -60 }],
+      props: [{ k: "line", p: [98, 94, 130, 94], w: 5 }, { k: "line", p: [124, 94, 124, 150], w: 4 }],
+      c: "Jump or step up to the top of the bars with straight arms. Lower yourself as slowly as you can, about 5 seconds, until your upper arms are level with the floor. Step down and repeat." },
     hipflex: { anc: "knee2", at: [84, 146], d: 1.6, hold: 0.8, f: [{ t: 178, l1: 82, s1: 5, l2: -5, s2: -90, a1: -30, f1: 40 }, { t: 178, l1: 94, s1: -10, l2: -25, s2: -90, a1: -30, f1: 40 }],
       c: "Back knee on the floor. Squeeze your glute on that side and shift your hips forward until you feel the front of the hip stretch." },
     ham: { anc: "ankle2", at: [70, 146], d: 1.6, hold: 0.8, f: [{ l1: 70, s1: 70, l2: 0, s2: 0, a1: 20, f1: 20 }, { t: 130, l1: 70, s1: 70, l2: 0, s2: 0, a1: 45, f1: 55 }],
@@ -358,6 +363,8 @@
     "Goblet squat": "goblet", "Machine chest press": "chest_m", "Dumbbell Romanian deadlift": "db_rdl", "Dead bug (each side)": "deadbug",
     "5-10-5 shuttle (touch the line at each turn)": "cut", "Step-up with knee drive (each leg)": "stepup", "Nordic hamstring curl (lower slowly)": "nordic", "Cable knee drive (each leg)": "hip_cable",
     "Med ball chest pass against a wall": "chest_pass", "Layup jump off one foot (each leg)": "layup", "Defensive slide 5 m and back": "slide", "Two-step approach jump, reach high": "vert",
+    "Negative push-ups from the floor (lower in 5 s)": "neg_push", "Negative dips (lower in 5 s)": "neg_dip", "Assisted dips (machine or band)": "dips",
+    "Push-up from the floor": "neg_push", "Pull-up": "pullup", "Dip": "dips",
     "Kneeling hip flexor stretch": "hipflex", "Hamstring stretch, heel on a bench": "ham", "Side lunge hold (inner thigh)": "sidelunge", "90-90 hip switches": "ninety",
     "Calf and ankle stretch at a wall": "calfwall", "Open book (upper back rotation)": "openbook", "Doorway chest and shoulder stretch": "door"
   };
