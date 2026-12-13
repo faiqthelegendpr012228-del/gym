@@ -1,4 +1,4 @@
-const CACHE = "gym-tracker-brother-v2";
+const CACHE = "gym-tracker-brother-v3";
 const ASSETS = ["./", "./index.html", "./anims.js", "./tips.js", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {

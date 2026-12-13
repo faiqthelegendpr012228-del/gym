@@ -6,4 +6,4 @@ Open it in Safari, tap Share → Add to Home Screen, and open it once with inter
 
 ## Beginner plan (`brother/`)
 
-A second tracker for a first-time gym-goer, at [`/brother/`](brother/): two full-body days, a football striker day and a basketball day. It has its own log and its own offline copy, so both apps can sit on the same phone.
+A second tracker for a first-time gym-goer, at [`/brother/`](brother/): an Upper, Lower, Push, Pull and Legs split with a football striker day and basketball jumps on legs day, plus a build-up to a first push-up, pull-up and dip. It has its own log and its own offline copy, so both apps can sit on the same phone.
