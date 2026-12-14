@@ -332,6 +332,15 @@
     back_ext: { anc: "ankle1", at: [40, 118], d: 1.2, hold: 0.4, f: [{ t: 135, h: 135, l1: -45, s1: -45, ft1: 45, a1: 40, f1: 170 }, { t: 12, h: 8, l1: -45, s1: -45, ft1: 45, a1: 165, f1: 40 }],
       props: [{ k: "line", p: [96, 80, 74, 102], w: 7 }, { k: "line", p: [86, 92, 86, 150], w: 5 }, { k: "line", p: [36, 126, 36, 150], w: 4 }, { k: "line", p: [36, 150, 86, 150], w: 5 }, { k: "pad", j: "ankle1", r: 5, off: [5, -6] }],
       c: "Pad just below your hip bones, feet locked in. Round your upper back slightly and lower your chest towards the floor, then squeeze your glutes to lift back up until your body is a straight line." },
+    neck_curl: { anc: "hip", at: [150, 98], d: 1.2, hold: 0.4, f: [{ t: -90, h: -40, l1: 60, a1: 100, f1: 70 }, { t: -90, h: -150, l1: 60, a1: 100, f1: 70 }],
+      props: [...BENCH(104, 104, 80), { k: "plate", j: "head", r: 8, off: [0, -11] }],
+      c: "Lie face up with your head and neck off the end of a bench. Hold a light plate on a folded towel on your forehead. Lower your head back slowly, then bring your chin to your chest." },
+    neck_ext: { anc: "hip", at: [150, 98], d: 1.2, hold: 0.4, f: [{ t: -90, h: -20, l1: 90, s1: 90, a1: 30, f1: 10 }, { t: -90, h: -115, l1: 90, s1: 90, a1: 30, f1: 10 }],
+      props: [...BENCH(104, 104, 90), { k: "plate", j: "head", r: 8, off: [-2, -11] }],
+      c: "Lie face down with your head off the end of a bench. Hold a light plate on a folded towel on the back of your head. Lower your chin towards your chest, then lift your head until it's in line with your body." },
+    shrug: { front: true, anc: "floor", at: [110], d: 0.8, hold: 0.5, f: [{ a1: 4, f1: 4, a2: 4, f2: 4 }, { a1: 4, f1: 4, a2: 4, f2: 4, k1: 0.8, k2: 0.8 }],
+      props: [{ k: "db", j: ["hand1", "hand2"], v: true }],
+      c: "Stand tall holding heavy dumbbells at your sides. Lift your shoulders straight up towards your ears, hold for a second, then lower them slowly." },
     hipflex: { anc: "knee2", at: [84, 146], d: 1.6, hold: 0.8, f: [{ t: 178, l1: 82, s1: 5, l2: -5, s2: -90, a1: -30, f1: 40 }, { t: 178, l1: 94, s1: -10, l2: -25, s2: -90, a1: -30, f1: 40 }],
       c: "Back knee on the floor. Squeeze your glute on that side and shift your hips forward until you feel the front of the hip stretch." },
     ham: { anc: "ankle2", at: [70, 146], d: 1.6, hold: 0.8, f: [{ l1: 70, s1: 70, l2: 0, s2: 0, a1: 20, f1: 20 }, { t: 130, l1: 70, s1: 70, l2: 0, s2: 0, a1: 45, f1: 55 }],
@@ -368,6 +377,7 @@
     "Med ball chest pass against a wall": "chest_pass", "Layup jump off one foot (each leg)": "layup", "Defensive slide 5 m and back": "slide", "Two-step approach jump, reach high": "vert",
     "Negative push-ups from the floor (lower in 5 s)": "neg_push", "Negative dips (lower in 5 s)": "neg_dip", "Assisted dips (machine or band)": "dips",
     "Push-up from the floor": "neg_push", "Pull-up": "pullup", "Dip": "dips",
+    "Lying neck curl (plate on forehead)": "neck_curl", "Lying neck extension (plate on back of head)": "neck_ext", "Dumbbell shrug": "shrug",
     "Kneeling hip flexor stretch": "hipflex", "Hamstring stretch, heel on a bench": "ham", "Side lunge hold (inner thigh)": "sidelunge", "90-90 hip switches": "ninety",
     "Calf and ankle stretch at a wall": "calfwall", "Open book (upper back rotation)": "openbook", "Doorway chest and shoulder stretch": "door"
   };
