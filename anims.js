@@ -366,6 +366,8 @@
     roll_calf: { anc: "hand1", at: [52, 146], d: 1.3, hold: 0.2, f: [{ t: -150, a1: -15, f1: -15, l1: 92, s1: 92, ft1: 180, ball: [146, 134] }, { dx: 22, t: -150, a1: -15, f1: -15, l1: 92, s1: 92, ft1: 180, ball: [146, 134] }],
       props: [{ k: "ball", r: 10 }],
       c: "Sit with the foam roller under your calves and your hands behind you. Lift your hips and roll slowly from your ankles to just below your knees. Cross one leg on top for more pressure." },
+    walk: { anc: "floor", at: [104], d: 0.5, hold: 0.02, f: [{ l1: 25, s1: -5, l2: -20, s2: -25, a1: -25, f1: -10, a2: 25, f2: 40 }, { l1: -20, s1: -25, l2: 25, s2: -5, a1: 25, f1: 40, a2: -25, f2: -10 }],
+      c: "An easy walk, or an easy ride on the bike. Relaxed pace, you should be able to chat the whole time." },
     hipflex: { anc: "knee2", at: [84, 146], d: 1.6, hold: 0.8, f: [{ t: 178, l1: 82, s1: 5, l2: -5, s2: -90, a1: -30, f1: 40 }, { t: 178, l1: 94, s1: -10, l2: -25, s2: -90, a1: -30, f1: 40 }],
       c: "Back knee on the floor. Squeeze your glute on that side and shift your hips forward until you feel the front of the hip stretch." },
     ham: { anc: "ankle2", at: [70, 146], d: 1.6, hold: 0.8, f: [{ l1: 70, s1: 70, l2: 0, s2: 0, a1: 20, f1: 20 }, { t: 130, l1: 70, s1: 70, l2: 0, s2: 0, a1: 45, f1: 55 }],
@@ -405,7 +407,7 @@
     "Lying neck curl (plate on forehead)": "neck_curl", "Lying neck extension (plate on back of head)": "neck_ext", "Dumbbell shrug": "shrug",
     "Ab wheel rollout (from your knees)": "ab_wheel", "Cable woodchopper (each side)": "woodchop", "Reverse crunch on a bench": "rev_crunch",
     "Standing quad stretch": "quad_str", "Figure-4 glute stretch, lying down": "fig4", "Child's pose with a side reach": "child",
-    "Foam roll your thighs": "roll_quad", "Foam roll your upper back": "roll_back", "Foam roll your calves": "roll_calf",
+    "Easy walk or bike, 10–15 min": "walk", "Foam roll your thighs": "roll_quad", "Foam roll your upper back": "roll_back", "Foam roll your calves": "roll_calf",
     "Kneeling hip flexor stretch": "hipflex", "Hamstring stretch, heel on a bench": "ham", "Side lunge hold (inner thigh)": "sidelunge", "90-90 hip switches": "ninety",
     "Calf and ankle stretch at a wall": "calfwall", "Open book (upper back rotation)": "openbook", "Doorway chest and shoulder stretch": "door"
   };

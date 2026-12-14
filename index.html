@@ -133,6 +133,7 @@ td input{min-height:40px;padding:6px 8px;text-align:right;width:76px}
 </div>
 <script src="anims.js"></script>
 <script src="tips.js"></script>
+<script src="muscles.js"></script>
 <script>
 {
 const PLAN={
@@ -256,7 +257,7 @@ function lastHint(i,e){if(V.week<2)return"";const prev=getLog(V.week-1,V.day);co
   let ok=true;for(let j=0;j<e[1];j++){const s=ps[j];if(!s||!s.d||+s.r<e[3])ok=false}return ok?`<span class="hint">${e[7]||"Add weight today"}</span>`:""}
 const OPEN=new Set();
 function howHTML(name,tip,id){const A=window.ANIM,key=A?A.keyFor(name):null,xt=key&&window.XTIPS?window.XTIPS[key]:null;if(!key&&!tip)return"";
-  return`<details class="how" data-anim="${key||""}" data-id="${id}"${OPEN.has(id)?" open":""}><summary>Show me how + tips</summary>${key?`<div class="anim"><svg viewBox="0 -40 220 200" role="img" aria-label="Animation: ${esc(name)}"></svg></div><p class="tip">${A.cue(key)}</p>`:""}${tip?`<p class="tip">${tip}</p>`:""}${xt?`<div class="xt"><h4>Form check</h4><ul>${xt.f.map(x=>`<li>${x}</li>`).join("")}</ul><h4>Get more from it</h4><ul>${xt.m.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}</details>`}
+  return`<details class="how" data-anim="${key||""}" data-id="${id}"${OPEN.has(id)?" open":""}><summary>Show me how, muscles + tips</summary>${key?`<div class="anim"><svg viewBox="0 -40 220 200" role="img" aria-label="Animation: ${esc(name)}"></svg></div><p class="tip">${A.cue(key)}</p>${window.MUSCLE?window.MUSCLE.html(key):""}`:""}${tip?`<p class="tip">${tip}</p>`:""}${xt?`<div class="xt"><h4>Form check</h4><ul>${xt.f.map(x=>`<li>${x}</li>`).join("")}</ul><h4>Get more from it</h4><ul>${xt.m.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}</details>`}
 function startAnim(d){const s=d.querySelector("svg");if(s&&d.dataset.anim&&window.ANIM)window.ANIM.play(s,d.dataset.anim)}
 document.addEventListener("toggle",e=>{const d=e.target;if(!d.classList||!d.classList.contains("how"))return;
   if(d.open){OPEN.add(d.dataset.id);startAnim(d)}else{OPEN.delete(d.dataset.id);const s=d.querySelector("svg");if(s&&window.ANIM)window.ANIM.stop(s)}},true);

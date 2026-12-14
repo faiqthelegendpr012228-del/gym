@@ -166,6 +166,8 @@ window.XTIPS = {
     m: ["Push the crossed knee away from you for more stretch.", "Loosens tight glutes and hips after squats, deadlifts and back extensions."] },
   child: { f: ["Sit your hips back towards your heels.", "Let your forehead rest down and relax your shoulders."],
     m: ["Walk your hands to one side, hold, then the other side to stretch your lats.", "Breathe deeply into your back. Great after pull days."] },
+  walk: { f: ["Keep it easy: you should be able to talk the whole time.", "Walk tall and swing your arms."],
+    m: ["Do it on Sunday and on any day you're very sore.", "10–15 minutes is enough. It's for recovery, not fitness."] },
   roll_quad: { f: ["Support yourself on your forearms. Keep your stomach tight.", "Roll slowly, about 3 cm a second."],
     m: ["Stop on a tight spot and breathe for 20–30 seconds until it eases.", "Turn slightly to each side to reach the outer and inner thigh."] },
   roll_back: { f: ["Roller under your upper back, never your lower back or neck.", "Hands behind your head to support your neck."],
