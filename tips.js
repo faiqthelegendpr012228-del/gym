@@ -146,6 +146,8 @@ window.XTIPS = {
     m: ["Aim for 5 seconds down. When 3 × 5 slow reps are easy, try pushing back up.", "Touch your chest to the floor, not just your nose."] },
   neg_dip: { f: ["Start at the top with straight arms and your shoulders pushed down.", "Stop when your upper arms are level with the floor. Don't sink lower."],
     m: ["Aim for 5 seconds down. When 3 × 5 slow reps are easy, try pushing back up.", "Lean forward slightly and keep your elbows pointing back."] },
+  back_ext: { f: ["Pad just below your hip bones so you can bend freely at the hips.", "Toes turned out a little and upper back slightly rounded: this puts the work into your glutes, not your lower back."],
+    m: ["Push your hips into the pad and squeeze your glutes hard at the top for 1 second. Stop when your body is straight, don't lean back past it.", "When 3 × 15 is easy, hold a weight plate or dumbbell against your chest."] },
   hipflex: { f: ["Squeeze the glute of your back leg and tuck your hips under.", "Don't arch your lower back."],
     m: ["Raise the arm on the same side as the back knee for a bigger stretch.", "Breathe slowly and relax into it."] },
   ham: { f: ["Back flat. Hinge from your hips instead of reaching with your shoulders.", "Standing knee slightly bent."],
