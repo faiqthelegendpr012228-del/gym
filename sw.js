@@ -1,8 +1,8 @@
-const CACHE = "gym-tracker-v9";
+const CACHE = "gym-tracker-v10";
 const ASSETS = ["./", "./index.html", "./anims.js", "./tips.js", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", e => {
@@ -29,9 +29,18 @@ self.addEventListener("fetch", e => {
     return;
   }
 
-  // Everything else (icons, fonts): saved copy first, network to fill the cache.
-  e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
-    if (res.ok || res.type === "opaque") { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
-    return res;
-  })));
+  // Fonts: saved copy first, they never change.
+  if (isFont) {
+    e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
+      if (res.ok || res.type === "opaque") { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+      return res;
+    })));
+    return;
+  }
+
+  // The app's own files (animations, tips, icons): newest from the network when online,
+  // saved copy when offline. So an update never mixes a new page with old files.
+  e.respondWith(fetch(req, { cache: "no-cache" })
+    .then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return res; })
+    .catch(() => caches.match(req)));
 });
