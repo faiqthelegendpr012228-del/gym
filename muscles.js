@@ -141,6 +141,9 @@
     fig4: ["glutes", "", "The glute of the crossed leg.", "s"],
     child: ["lats lower_back", "", "The sides of your back and your lower back.", "s"],
     walk: ["quads glutes calves", "hamstrings", "Easy, relaxed work in your legs. Your sore muscles should feel looser afterwards."],
+    cable_rot: ["obliques abs", "glutes front_delt", "The sides of your stomach and your hips turning."],
+    db_swing: ["glutes hamstrings", "lower_back forearms abs", "Your glutes and the back of your thighs snapping forward. Not your arms or lower back."],
+    adductor: ["adductors", "", "The inside of your thighs, squeezing."],
     roll_quad: ["quads", "", "The front of your thighs. Pause on tight spots.", "r"],
     roll_back: ["upper_back", "", "Between and around your shoulder blades.", "r"],
     roll_calf: ["calves", "", "Your calves, from ankle to just below the knee.", "r"]

@@ -368,6 +368,15 @@
       c: "Sit with the foam roller under your calves and your hands behind you. Lift your hips and roll slowly from your ankles to just below your knees. Cross one leg on top for more pressure." },
     walk: { anc: "floor", at: [104], d: 0.5, hold: 0.02, f: [{ l1: 25, s1: -5, l2: -20, s2: -25, a1: -25, f1: -10, a2: 25, f2: 40 }, { l1: -20, s1: -25, l2: 25, s2: -5, a1: 25, f1: 40, a2: -25, f2: -10 }],
       c: "An easy walk, or an easy ride on the bike. Relaxed pace, you should be able to chat the whole time." },
+    cable_rot: { front: true, anc: "floor", at: [110], d: 0.45, hold: 0.35, f: [{ rot: -5, l1: 16, s1: -8, l2: 12, s2: -12, a1: -82, f1: -82, a2: 98, f2: 98 }, { rot: 5, l1: 12, s1: -12, l2: 16, s2: -8, a1: 98, f1: 98, a2: -82, f2: -82 }],
+      props: [{ k: "cable", j: "hand1", to: [14, 64] }, { k: "handle" }],
+      c: "Cable at chest height, stand side-on with feet wide. Arms straight in front of your chest. Turn away from the machine fast, driving with your hips, then come back slowly." },
+    db_swing: { anc: "ankle1", at: [100, 146], d: 0.45, hold: 0.2, f: [{ t: 122, l1: 30, s1: -12, a1: -25, f1: -25 }, { t: 180, l1: 0, s1: 0, a1: 88, f1: 90 }],
+      props: [{ k: "db", v: true }],
+      c: "Hold one dumbbell by the end with both hands. Push your hips back so it swings between your legs, then snap your hips forward to swing it up to chest height. Your arms just hold on." },
+    adductor: { front: true, anc: "hip", at: [110, 104], d: 1.0, hold: 0.4, f: [{ l1: 58, s1: 8, a1: 22, f1: 10 }, { l1: 9, s1: 0, a1: 22, f1: 10 }],
+      props: [{ k: "rect", x: 84, y: 106, w: 52, h: 6 }, { k: "rect", x: 106, y: 112, w: 8, h: 38 }, { k: "line", p: [110, 104, 110, 52], w: 6 }, { k: "pad", j: "knee1", r: 6, off: [7, 0] }, { k: "pad", j: "knee2", r: 6, off: [-7, 0] }],
+      c: "Sit with the pads on the inside of your knees, legs apart. Squeeze your legs together, pause for a second, then let them open slowly." },
     hipflex: { anc: "knee2", at: [84, 146], d: 1.6, hold: 0.8, f: [{ t: 178, l1: 82, s1: 5, l2: -5, s2: -90, a1: -30, f1: 40 }, { t: 178, l1: 94, s1: -10, l2: -25, s2: -90, a1: -30, f1: 40 }],
       c: "Back knee on the floor. Squeeze your glute on that side and shift your hips forward until you feel the front of the hip stretch." },
     ham: { anc: "ankle2", at: [70, 146], d: 1.6, hold: 0.8, f: [{ l1: 70, s1: 70, l2: 0, s2: 0, a1: 20, f1: 20 }, { t: 130, l1: 70, s1: 70, l2: 0, s2: 0, a1: 45, f1: 55 }],
@@ -408,6 +417,7 @@
     "Ab wheel rollout (from your knees)": "ab_wheel", "Cable woodchopper (each side)": "woodchop", "Reverse crunch on a bench": "rev_crunch",
     "Standing quad stretch": "quad_str", "Figure-4 glute stretch, lying down": "fig4", "Child's pose with a side reach": "child",
     "Easy walk or bike, 10–15 min": "walk", "Foam roll your thighs": "roll_quad", "Foam roll your upper back": "roll_back", "Foam roll your calves": "roll_calf",
+    "Explosive cable rotation (each side)": "cable_rot", "Dumbbell swing": "db_swing", "Hip adduction machine (squeeze your legs together)": "adductor",
     "Kneeling hip flexor stretch": "hipflex", "Hamstring stretch, heel on a bench": "ham", "Side lunge hold (inner thigh)": "sidelunge", "90-90 hip switches": "ninety",
     "Calf and ankle stretch at a wall": "calfwall", "Open book (upper back rotation)": "openbook", "Doorway chest and shoulder stretch": "door"
   };
