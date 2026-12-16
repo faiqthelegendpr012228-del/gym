@@ -111,6 +111,7 @@
     hip_cable: ["hip_flexors", "abs quads", "The front of the hip of the moving leg."],
     chest_pass: ["chest triceps", "front_delt abs", "Your chest and the back of your arms, snapping the ball out."],
     pogo: ["calves", "shins", "Your calves and Achilles, like springs."],
+    sq_jump: ["quads glutes calves", "hamstrings", "Your thighs and glutes driving you up, and your calves on the landing."],
     box: ["quads glutes calves", "hamstrings", "Your thighs and glutes driving you up."],
     bound: ["glutes quads adductors", "calves obliques", "The glute and thigh of the leg you push off and land on."],
     broad: ["glutes quads hamstrings", "calves", "Your glutes and thighs."],

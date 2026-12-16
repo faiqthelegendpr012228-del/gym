@@ -64,6 +64,8 @@ window.XTIPS = {
     m: ["Start each set with your weaker leg.", "Lower slowly. Single-leg strength carries straight over to diving and jumping."] },
   pogo: { f: ["Land on the balls of your feet. Heels barely touch.", "Stay tall with your knees almost straight."],
     m: ["Spend as little time on the ground as possible, like the floor is hot.", "End the set when the rhythm slows."] },
+  sq_jump: { f: ["Land on the balls of your feet first, then your heels, with your knees over your toes, not caving in.", "Land quietly. A loud thump means you are landing too stiff."],
+    m: ["Every rep is full effort. Rest 5–10 seconds between reps to reset.", "Stick the landing for 2 seconds. That trains you to land from a high catch without hurting your knees."] },
   box: { f: ["Land softly with your knees over your toes, not caving in.", "Step down. Never jump down."],
     m: ["How high you jump matters more than how high the box is.", "Rest fully between reps so every jump is full effort."] },
   bound: { f: ["Land on the ball of your foot, then the whole foot, knee over toes.", "Hold still for 2 seconds before the next bound."],
