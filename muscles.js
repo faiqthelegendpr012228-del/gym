@@ -175,6 +175,7 @@
 
   window.MUSCLE = {
     has: key => !!M[key],
+    main: key => { const m = M[key]; return m ? m[0].split(" ").filter(Boolean).map(id => NAME[id]).join(", ") : ""; },
     html(key) {
       const m = M[key]; if (!m) return "";
       addStyle();
