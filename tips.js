@@ -160,6 +160,8 @@ window.XTIPS = {
     m: ["Go a little further each week. It's one of the hardest-working ab exercises there is.", "Breathe out as you pull back in."] },
   woodchop: { f: ["Turn through your hips and stomach. Arms stay fairly straight and just guide the handle.", "Pivot your back foot so your knees don't twist."],
     m: ["Control it back up in 2 seconds. Don't let the cable yank you.", "This builds the twisting power you use for long kicks and throws."] },
+  leg_raise: { f: ["Hold the bench behind your head and press your lower back into the bench.", "Lift your hips off the bench at the top. That's the part that works your lower stomach."],
+    m: ["Lower for 3 seconds and stop with your heels just above the bench.", "When 15 is easy, keep your legs straighter. Bend your knees more if it's too hard."] },
   rev_crunch: { f: ["Curl your hips off the bench, don't just swing your knees in.", "Lower slowly. Stop before your feet touch down to keep the tension."],
     m: ["Pause for 1 second at the top.", "When 15 is easy, straighten your legs a little more to make it harder."] },
   quad_str: { f: ["Knees together and stand tall. Don't arch your lower back.", "Push your hip forward a little to feel more stretch."],

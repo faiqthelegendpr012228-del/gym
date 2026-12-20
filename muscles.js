@@ -96,6 +96,7 @@
     slow_calf: ["calves", "", "Your whole calf and Achilles, especially as you lower."],
     calf_hold: ["calves", "", "Your lower calf and Achilles, burning steadily."],
     crunch: ["abs", "obliques", "Your stomach, curling down. Not your arms or hips."],
+    leg_raise: ["abs", "hip_flexors", "Your lower stomach, below your belly button, plus the front of your hips."],
     rev_crunch: ["abs", "hip_flexors", "Your lower stomach, below your belly button."],
     knee_raise: ["abs hip_flexors", "forearms", "Your lower stomach. Your grip and forearms hold you up."],
     deadbug: ["abs", "hip_flexors obliques", "Deep in your lower stomach, with your lower back pressed down."],
