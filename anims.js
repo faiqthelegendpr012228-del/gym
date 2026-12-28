@@ -334,6 +334,14 @@
     incline_curl: { anc: "hip", at: [118, 112], f: [{ t: -155, l1: 90, L1: 14, a1: 0, f1: 0, A1: 8 }, { t: -155, l1: 90, L1: 14, a1: 0, f1: 140, A1: 8 }],
       props: [{ k: "line", p: [118, 120, 94, 66], w: 6, zw: 12 }, ...BENCH(100, 117, 36), { k: "db", j: ["hand1", "hand2"], v: true }],
       c: "Lean back on an incline bench, arms hanging straight down. Curl up without moving your elbows forward." },
+    single_db_curl: { anc:"ankle1",at:[100,146],d:1.3,f:[{a1:4,f1:4,A1:5,L1:5,a2:0,f2:0},{a1:4,f1:151,A1:5,L1:5,a2:0,f2:0}],props:[{k:"db",j:["hand1"],ax:"z"}],
+      c:"Stand tall, palm facing up, and curl one dumbbell with your elbow still. Lower slowly and repeat with the other arm." },
+    concentration: { anc:"hip",at:[100,112],d:1.3,f:[{t:145,l1:90,L1:35,l2:90,L2:32,s1:0,s2:0,A1:13,a1:4,f1:5,A2:16,a2:5,f2:35},{t:145,l1:90,L1:35,l2:90,L2:32,s1:0,s2:0,A1:13,a1:4,f1:145,A2:16,a2:5,f2:35}],props:[...BENCH(79,117,38),{k:"db",j:["hand1"],ax:"z"}],
+      c:"Sit with feet apart. Brace the back of the working upper arm against the inner thigh; curl without swinging, then lower slowly." },
+    single_hammer: { anc:"ankle1",at:[100,146],d:1.3,f:[{a1:4,f1:4,A1:6,L1:5,a2:0,f2:0},{a1:4,f1:150,A1:6,L1:5,a2:0,f2:0}],props:[{k:"db",j:["hand1"],v:true}],
+      c:"Hold the dumbbell with your thumb facing up and palm towards your body. Keep the upper arm still; curl and lower under control." },
+    single_incline: { anc:"hip",at:[118,112],d:1.3,f:[{t:-155,l1:90,L1:14,a1:0,f1:0,A1:8,a2:0,f2:0},{t:-155,l1:90,L1:14,a1:0,f1:140,A1:8,a2:0,f2:0}],props:[{k:"line",p:[118,120,94,66],w:6,zw:12},...BENCH(100,117,36),{k:"db",j:["hand1"],ax:"z"}],
+      c:"Lean back against the incline bench. Keep the working upper arm hanging naturally; bend the elbow and lower gently." },
     pushdown: { anc: "ankle1", at: [100, 146], f: [{ t: 172, a1: 5, f1: 120, F1: -12, L1: 5 }, { t: 172, a1: 5, f1: 2, F1: -4, L1: 5 }], props: [{ k: "cable", mid: true, to: [126, -14] }, { k: "handle", j: ["hand1", "hand2"] }],
       c: "Elbows tucked at your sides. Push down until your arms are straight, then let it come up to about 90 degrees." },
     oh_ext: { anc: "ankle1", at: [100, 146], f: [{ a1: 170, f1: -15, F1: -18, L1: 5 }, { a1: 172, f1: 176, F1: -16, L1: 5 }], props: [{ k: "db", mid: true, v: true }],
@@ -569,6 +577,7 @@
   };
 
   const NAMES = {
+    "Single-arm dumbbell curl":"single_db_curl", "Concentration curl":"concentration", "Single-arm hammer curl":"single_hammer", "Single-arm incline dumbbell curl":"single_incline",
     "Barbell bench press": "bench", "Barbell row": "row", "Lat pulldown": "pulldown", "Seated dumbbell shoulder press": "press_db", "Lateral raise": "lat_raise", "EZ-bar curl": "ez_curl", "Triceps pushdown": "pushdown",
     "Back squat": "squat", "Romanian deadlift": "rdl", "Leg press": "leg_press", "Lying leg curl": "leg_curl", "Standing calf raise": "calf", "Cable crunch": "crunch",
     "Incline dumbbell press": "incline", "Machine shoulder press": "press_m", "Cable fly or pec deck": "fly", "Overhead triceps extension": "oh_ext", "Assisted dips": "dips",
