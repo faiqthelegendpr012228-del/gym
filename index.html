@@ -255,6 +255,9 @@ const TIPS={
 const FOCUS=["Week 1: learn the lifts and find your working weights. Stay at RIR 3 on everything.","Week 2: train at the RIR shown for each exercise.","Week 3: add weight wherever you hit the top of the rep range on all sets last week.","Week 4: beat your week-3 numbers."];
 const MAIN=[["Bench press",1,0],["Back squat",2,0],["Deadlift",6,0],["Barbell row",1,1],["Romanian deadlift",2,1],["Incline DB press",4,0],["DB shoulder press (palms in)",4,1],["Assisted pull-ups (assist kg, lower is better)",5,0,1],["Push-ups on a bench (reps)",4,5]];
 const KEY="gym-tracker-v1";
+const SNAP_KEY=KEY+"-recovery";
+const PREV_KEY=KEY+"-previous";
+const UNDO_KEY=KEY+"-before-clear";
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -263,7 +266,9 @@ const mondayOf=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.
 const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
 
 let S={start:null,bw:{},sAt:0,logs:{},armFocus:"none"};
-try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
+try{const raw=localStorage.getItem(KEY);if(raw){const loaded=JSON.parse(raw);if(loaded&&typeof loaded==="object"&&!Array.isArray(loaded))S=Object.assign(S,loaded);if(loaded&&(Object.keys(loaded.logs||{}).length||Object.keys(loaded.bw||{}).length||loaded.start)&&!localStorage.getItem(SNAP_KEY))localStorage.setItem(SNAP_KEY,raw)}}catch(e){}
+if(!S.logs||typeof S.logs!=="object"||Array.isArray(S.logs))S.logs={};
+if(!S.bw||typeof S.bw!=="object"||Array.isArray(S.bw))S.bw={};
 const curWeek=()=>{if(!S.start)return 1;const w=Math.floor((mondayOf(new Date())-parseYmd(S.start))/6048e5)+1;return Math.min(4,Math.max(1,w))};
 const V={week:curWeek(),day:new Date().getDay(),scr:"home",ent:0,q:"",lib:"",wsel:false,warm:false};
 const lk=(w,d)=>"w"+w+"-d"+d;
@@ -279,9 +284,19 @@ const ARM_OPTIONS={
  "5:4":[{id:"incline",name:"Single-arm incline dumbbell curl",tip:"Sit against a comfortable incline bench. Let one arm hang naturally, palm up, then curl without moving the shoulder or elbow forward."}],
  "5:5":[{id:"hammer",name:"Single-arm hammer curl",tip:"Use a neutral grip, palm facing your body. Curl one arm without rocking, keep the wrist straight and lower slowly."}]
 };
-const armList=(d,i)=>ARM_OPTIONS[d+":"+i]||[];
-const armChoice=(w,d,i)=>armList(d,i).find(v=>v.id===getLog(w,d)?.armVariants?.[i])||null;
-const armName=(w,d,i)=>armChoice(w,d,i)?.name||PLAN[d].ex[i][0];
+const FINISHERS={
+ 1:{i:PLAN[1].ex.length,choices:[...ARM_OPTIONS["1:5"]]},
+ 5:{i:PLAN[5].ex.length,choices:[...ARM_OPTIONS["5:4"],...ARM_OPTIONS["5:5"]]}
+};
+const isFinisher=(d,i)=>FINISHERS[d]?.i===i;
+const armList=(d,i)=>isFinisher(d,i)?FINISHERS[d].choices:ARM_OPTIONS[d+":"+i]||[];
+const armChoice=(w,d,i)=>{
+ const choices=armList(d,i),selected=choices.find(v=>v.id===getLog(w,d)?.armVariants?.[i]);
+ const priorPaired=(getLog(w,d)?.sets?.[i]||[]).some(s=>s?.arms&&["left","right"].some(side=>hasValue(s.arms[side]?.kg)||hasValue(s.arms[side]?.r)));
+ return isFinisher(d,i)?(w===4?(selected||choices[0]):null):(priorPaired?selected:null)||null
+};
+const armName=(w,d,i)=>armChoice(w,d,i)?.name||PLAN[d]?.ex[i]?.[0]||"";
+const finisherExercise=(w,d)=>{const f=FINISHERS[d];if(w!==4||!f)return null;const choice=armChoice(w,d,f.i);return {t:"w",i:f.i,optional:true,e:[choice.name,1,10,12,"3","","10–12 reps each arm","",90]}};
 const sideLabel=s=>s==="right"?"Right":"Left";
 const armOrder=()=>S.armFocus==="right"?["right","left"]:["left","right"];
 const hasValue=v=>v!==undefined&&v!==null&&String(v).trim()!=="";
@@ -290,7 +305,7 @@ function armExercise(w,d,i,e){const v=armChoice(w,d,i);return v?[v.name,e[1],10,
 const validArm=(kg,r)=>hasValue(kg)&&hasValue(r)&&Number.isFinite(Number(kg))&&Number(kg)>=0&&Number.isInteger(Number(r))&&Number(r)>0&&Number(r)<=100;
 function armPaired(log,i,j){const s=setOf(log,i,j);s.arms=s.arms||{};return s}
 function armHint(w,d,i){
- const current=armChoice(w,d,i),prev=armChoice(w-1,d,i);if(!current||current.id!==prev?.id)return "";
+ const current=armChoice(w,d,i),prev=armChoice(w-1,d,i);if(isFinisher(d,i)||!current||current.id!==prev?.id)return "";
  const sets=getLog(w-1,d)?.sets?.[i]||[];
  return Array.from({length:PLAN[d].ex[i][1]},(_,j)=>sets[j]).every(s=>s?.d&&["left","right"].every(side=>validArm(s.arms?.[side]?.kg,s.arms?.[side]?.r)&&Number(s.arms[side].r)>=12))?"If both arms reached the target with clean form and 2–3 reps in reserve, try the smallest next weight.":"";
 }
@@ -305,15 +320,14 @@ function pairedHTML(x,w,d,log){
  }
  return h;
 }
-function syncVariantPicker(i){const locked=slotLocked(V.week,V.day,i),box=document.querySelector(".arm-plan");if(!box)return;box.querySelector("p").textContent=locked?"This variation is locked to protect the recorded sets.":"Choose one alternative in this workout slot. The total sets stay the same.";box.querySelectorAll("button[data-arm-variant]").forEach(b=>b.disabled=locked)}
+function syncVariantPicker(i){const locked=slotLocked(V.week,V.day,i),box=document.querySelector(".arm-plan");if(!box)return;box.querySelector("p").textContent=locked?"This variation is locked to protect your recorded sets.":"Choose one optional Week 4 finisher. Skip it if tired or sore.";box.querySelectorAll("button[data-arm-variant]").forEach(b=>b.disabled=locked)}
 function armVariantPicker(w,d,i){
- const choices=armList(d,i);if(!choices.length)return "";
- const selected=armChoice(w,d,i),locked=slotLocked(w,d,i);
- const options=[{id:"original",name:PLAN[d].ex[i][0]},...choices];
- return `<section class="arm-plan"><h3>Exercise variation</h3><p>${locked?"This variation is locked to protect the recorded sets.":"Choose one alternative in this workout slot. The total sets stay the same."}</p><div class="variant-options">${options.map(v=>`<button data-arm-variant="${v.id}" data-slot="${i}" aria-pressed="${(selected?.id||"original")===v.id}" ${locked?"disabled":""}>${esc(v.name)}${(selected?.id||"original")===v.id?CHECK:""}</button>`).join("")}</div></section>`;
+ if(w!==4||!isFinisher(d,i))return "";
+ const choices=armList(d,i),selected=armChoice(w,d,i),locked=slotLocked(w,d,i);
+ return `<section class="arm-plan"><h3>Optional Week 4 finisher</h3><p>${locked?"This variation is locked to protect your recorded sets.":"Choose one optional exercise for this slot. Skip it if tired or sore."}</p><div class="variant-options">${choices.map(v=>`<button data-arm-variant="${v.id}" data-slot="${i}" aria-pressed="${selected.id===v.id}" ${locked?"disabled":""}>${esc(v.name)}${selected.id===v.id?CHECK:""}</button>`).join("")}</div></section>`;
 }
 function armHistory(){
- const items=[];for(let w=4;w>=1;w--)for(const d of [5,1])for(const i of (d===1?[5]:[5,4])){
+ const items=[];for(let w=4;w>=1;w--)for(const d of [5,1])for(const i of (d===1?[FINISHERS[d].i,5]:[FINISHERS[d].i,5,4])){
   const v=armChoice(w,d,i);if(!v)continue;
   const a=(getLog(w,d)?.sets?.[i]||[]).map((s,j)=>({s,j})).filter(({s})=>s?.d&&["left","right"].every(side=>validArm(s.arms?.[side]?.kg,s.arms?.[side]?.r)));
   if(a.length)items.push({w,d,i,v,a});
@@ -321,17 +335,16 @@ function armHistory(){
  return items;
 }
 function armsView(){
- const w=V.week,focus=["right","left"].includes(S.armFocus)?S.armFocus:"none",history=armHistory();
- const count=[[1,5],[5,4],[5,5]].reduce((n,[d,i])=>n+(armChoice(w,d,i)?(getLog(w,d)?.sets?.[i]||[]).filter(x=>x?.d).length:0),0);
- let h=`<header class="page-head"><h1>Arm training</h1><p>Build biceps strength with controlled, balanced training.</p></header><section class="arm-hero"><span class="eyebrow">Arm preference</span><h2>${focus==="none"?"Train both sides":sideLabel(focus)+" arm first"}</h2><p>${focus==="none"?"Select the side you want to lead with.":"Start each paired set with your "+focus+" arm. Let that side determine the load and target reps."} Use controlled reps on the other side; do not force extra reps or weight.</p><div class="focus-select">${[["left","Left first"],["none","Balanced"],["right","Right first"]].map(([v,t])=>`<button data-arm-focus="${v}" aria-pressed="${focus===v}">${t}</button>`).join("")}</div><p class="arm-note">This preference is stored on this device and included in your backup.</p></section>`;
- h+=`<div class="wsel">${[1,2,3,4].map(x=>`<button data-week="${x}" aria-pressed="${w===x}">Week ${x}</button>`).join("")}</div><div class="section-head"><h2>Scheduled curl slots</h2><span>${count} / 7 paired sets logged</span></div><div class="arm-workouts">`;
- for(const [d,ix] of [[1,[5]],[5,[4,5]]]){
-  h+=`<section class="arm-day"><h3>${DAYNAME[d]} · ${PLAN[d].n}</h3><p>${d===1?"2 sets per arm if swapped":"5 sets per arm if swapped"} · replaces existing curls</p>`;
-  for(const i of ix){const chosen=armChoice(w,d,i);h+=`<button class="arm-slot" data-arm-open="${d}:${i}"><span><strong>${esc(chosen?.name||armList(d,i)[0].name)}</strong><small>${PLAN[d].ex[i][1]} × 10–12 each side · ${chosen?"Active":slotLocked(w,d,i)?"Original logged":"Choose variation"}</small></span>${CHEV}</button>`}
-  h+="</section>";
+ const focus=["right","left"].includes(S.armFocus)?S.armFocus:"none",history=armHistory();
+ const count=[1,5].reduce((n,d)=>n+(getLog(4,d)?.sets?.[FINISHERS[d].i]?.[0]?.d?1:0),0);
+ let h=`<header class="page-head"><h1>Week 4 arm finishers</h1><p>Optional additions at the end of Upper and Pull. All original workouts and records stay unchanged.</p></header><section class="arm-hero"><span class="eyebrow">Arm preference</span><h2>${focus==="none"?"Choose your starting side":sideLabel(focus)+" arm first"}</h2><p>${focus==="none"?"Start with the side you want to develop.":"Start with your "+focus+" arm. Match its controlled repetitions with the other arm."} Use a manageable load and stop well before failure.</p><div class="focus-select">${[["left","Left first"],["none","Balanced"],["right","Right first"]].map(([v,t])=>`<button data-arm-focus="${v}" aria-pressed="${focus===v}">${t}</button>`).join("")}</div><p class="arm-note">Your preference is stored on this device.</p></section>`;
+ h+=`<div class="section-head"><h2>Finishers · Week 4 only</h2><span>${count} / 2 logged</span></div><div class="arm-workouts">`;
+ for(const d of [1,5]){
+  const f=FINISHERS[d],v=armChoice(4,d,f.i),done=getLog(4,d)?.sets?.[f.i]?.[0]?.d;
+  h+=`<section class="arm-day"><h3>${DAYNAME[d]} · ${PLAN[d].n}</h3><p>After the original weights · optional, 1 set per arm</p><button class="arm-slot" data-arm-open="${d}:${f.i}"><span><strong>${esc(v.name)}</strong><small>1 × 10–12 each side · ${done?"Logged":"Choose or log finisher"}</small></span>${CHEV}</button></section>`;
  }
- h+=`</div><div class="card"><h3>Technique &amp; progression</h3><ul><li>Use the new variations instead of the existing curl exercises, not on top of them.</li><li>When a side is weaker, start there. Choose a weight it can control and match both sides with the same reps; lighter is fine if needed.</li><li>Keep 2–3 good reps in reserve, lower smoothly, and rest about 90 seconds after both arms.</li><li>Only increase the weight when both sides reach 12 reps on every set with clean form. Use the smallest available increase.</li><li>Train with qualified supervision. Do not test maximum lifts or train through pain.</li></ul><p class="arm-note">If a strength difference is new, worsening, painful, or comes with numbness, stop the exercise and seek advice from a clinician or physiotherapist.</p><p class="arm-note">Reference: <a href="https://www.healthychildren.org/English/healthy-living/sports/Pages/Strength-Training.aspx" target="_blank" rel="noopener noreferrer" style="color:var(--grn)">American Academy of Pediatrics strength-training guidance</a>.</p></div><div class="section-head"><h2>Paired-set history</h2><span>Actual logged values</span></div>`;
- if(!history.length)h+=`<div class="card"><p class="mute">No paired sets yet. Choose a single-arm variation in a scheduled slot and log both sides.</p></div>`;
+ h+=`</div><div class="card"><h3>How to use this week</h3><ul><li>Complete your normal plan first. Add just one optional paired set at the end of Monday and Friday weights if your arms feel recovered.</li><li>Start with the less-developed or weaker side; use a comfortable load and match its reps on the other side. Keep 3 good reps in reserve.</li><li>Move smoothly without swinging, using a 2–3 second controlled lowering phase. Rest about 90 seconds after both arms.</li><li>Skip the finisher if fatigued, sore or in pain. Do not add extra sets or train to failure to chase quick growth.</li><li>Technique and muscle engagement can improve immediately; lasting size or strength changes take consistent training over weeks.</li></ul><p class="arm-note">If weakness is new, worsening, painful, or accompanied by numbness, stop and seek advice from a clinician. Train with qualified supervision.</p><p class="arm-note"><a href="https://www.healthychildren.org/English/healthy-living/sports/Pages/Strength-Training.aspx" target="_blank" rel="noopener noreferrer" style="color:var(--grn)">Youth strength-training guidance</a></p></div><div class="section-head"><h2>Paired-set history</h2><span>Actual saved records</span></div>`;
+ if(!history.length)h+=`<div class="card"><p class="mute">No paired sets logged. Your original workout history is unchanged.</p></div>`;
  else h+=`<div class="arm-history">${history.map(o=>`<article class="arm-history-item"><h3>${esc(o.v.name)}</h3><p>Week ${o.w} · ${DAYNAME[o.d]}</p><div class="scroll"><table><thead><tr><th>Set</th><th>Left</th><th>Right</th></tr></thead><tbody>${o.a.map(({s,j})=>`<tr><td>${j+1}</td>${["left","right"].map(side=>`<td>${esc(s.arms[side].kg)} kg × ${esc(s.arms[side].r)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></article>`).join("")}</div>`;
  return h;
 }
@@ -339,7 +352,46 @@ function armsView(){
 
 /* ---------- saving: this phone first, then your private cloud copy ---------- */
 let col=null;const pend=new Set();let flushT=0;const busy=new Set();
-function persistLocal(){try{localStorage.setItem(KEY,JSON.stringify({start:S.start,bw:S.bw,sAt:S.sAt,logs:S.logs,armFocus:S.armFocus}))}catch(e){}}
+const backupText=()=>JSON.stringify(S);
+const isObject=x=>x!==null&&typeof x==="object"&&!Array.isArray(x);
+const cloneData=x=>JSON.parse(JSON.stringify(x));
+function readBackup(raw){try{const d=typeof raw==="string"?JSON.parse(raw):raw;if(!isObject(d)||!isObject(d.logs))return null;
+ for(const [key,log] of Object.entries(d.logs)){if(!/^w[1-4]-d[0-6]$/.test(key)||!isObject(log)||!isObject(log.sets)||!isObject(log.dr)||Object.values(log.sets).some(a=>!Array.isArray(a)||a.some(v=>v!==null&&!isObject(v)))||Object.values(log.dr).some(a=>!Array.isArray(a)))return null}
+ return d}catch(e){return null}}
+function hasBackupData(d){return !!d&&(Object.keys(d.logs||{}).length>0||Object.keys(d.bw||{}).length>0||!!d.start)}
+function localRecoveryCopies(){try{return [UNDO_KEY,PREV_KEY,SNAP_KEY].map(k=>readBackup(localStorage.getItem(k))).filter(hasBackupData)}catch(e){return []}}
+function persistLocal(){try{const txt=backupText(),old=localStorage.getItem(KEY);if(old&&old!==txt&&hasBackupData(readBackup(old)))localStorage.setItem(PREV_KEY,old);
+ if(!localStorage.getItem(SNAP_KEY)&&hasBackupData(readBackup(old)))localStorage.setItem(SNAP_KEY,old);
+ localStorage.setItem(KEY,txt);
+ if(hasBackupData(S)&&!localStorage.getItem(SNAP_KEY))localStorage.setItem(SNAP_KEY,txt);
+ }catch(e){try{localStorage.setItem(KEY,backupText())}catch(_){}}}
+function hasStoredSet(s){return !!s&&(s.d||hasValue(s.kg)||hasValue(s.r)||["left","right"].some(side=>hasValue(s.arms?.[side]?.kg)||hasValue(s.arms?.[side]?.r)))}
+function logHasData(l){return !!l&&(Object.values(l.sets||{}).some(a=>Array.isArray(a)&&a.some(hasStoredSet))||Object.values(l.dr||{}).some(a=>Array.isArray(a)&&a.some(Boolean))||!!l.t0||!!l.t1)}
+/* Merge only missing records. Conflicting existing rows and chosen variants are never overwritten. */
+function mergeBackup(d){
+ let added=0,skipped=0;
+ if(!S.start&&typeof d.start==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d.start)){S.start=d.start;added++}
+ if(isObject(d.bw))for(const w of ["1","2","3","4"])if(!hasValue(S.bw[w])&&hasValue(d.bw[w])){S.bw[w]=d.bw[w];added++}
+ if(S.armFocus==="none"&&["left","right"].includes(d.armFocus))S.armFocus=d.armFocus;
+ for(const [key,old] of Object.entries(d.logs)){
+  const cur=S.logs[key];if(!cur||!logHasData(cur)){if(logHasData(old)){S.logs[key]=cloneData(old);added++}continue}
+  const [w,day]=key.match(/\d/g).map(Number);cur.sets=cur.sets||{};cur.dr=cur.dr||{};
+  for(const [slot,sets] of Object.entries(old.sets)){if(!/^\d{1,3}$/.test(slot)||!Array.isArray(sets))continue;
+    const current=Array.isArray(cur.sets[slot])?cur.sets[slot]:[],cv=cur.armVariants?.[slot],ov=old.armVariants?.[slot];
+    if(current.some(hasStoredSet)&&(cv||null)!==(ov||null)){skipped+=sets.filter(hasStoredSet).length;continue}
+    if(!current.some(hasStoredSet)&&!cv&&ov&&armList(day,+slot).some(v=>v.id===ov)){cur.armVariants=cur.armVariants||{};cur.armVariants[slot]=ov}
+    cur.sets[slot]=current;
+    sets.forEach((set,j)=>{if(!hasStoredSet(set))return;if(!hasStoredSet(current[j])){current[j]=cloneData(set);added++}else if(JSON.stringify(current[j])!==JSON.stringify(set))skipped++});
+  }
+  for(const [slot,arr] of Object.entries(old.dr)){if(!/^[a-z]-\d+$/.test(slot)||!Array.isArray(arr))continue;
+    if(!Array.isArray(cur.dr[slot]))cur.dr[slot]=[];
+    arr.forEach((v,j)=>{if(v===true&&cur.dr[slot][j]===undefined){cur.dr[slot][j]=true;added++}})
+  }
+ }
+ return {added,skipped}
+}
+function downloadBackup(){const a=document.createElement("a"),url=URL.createObjectURL(new Blob([backupText()],{type:"application/json"}));a.href=url;a.download="gym-tracker-backup-"+ymd(new Date())+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+
 function save(key){persistLocal();if(!col)return;pend.add(key);clearTimeout(flushT);flushT=setTimeout(flush,900)}
 async function flush(){for(const k of [...pend]){if(busy.has(k))continue;pend.delete(k);busy.add(k);
   const data=k==="settings"?{key:"settings",start:S.start,bw:S.bw,at:S.sAt}:JSON.parse(JSON.stringify(S.logs[k]));
@@ -391,6 +443,7 @@ const restOf=(e,i)=>e[8]||(i===0?150:90);
 function groups(d){const g=[],bl=blocks(d),mk=b=>b.items.map((it,k)=>({t:"d",b:b.id,k,it}));
   bl.filter(b=>b.id==="p").forEach(b=>g.push({id:b.id,t:b.t,s:b.s,items:mk(b)}));
   if(PLAN[d]&&PLAN[d].ex.length)g.push({id:"w",items:PLAN[d].ex.map((e,i)=>({t:"w",i,e:armExercise(V.week,d,i,e)}))});
+  const fin=finisherExercise(V.week,d);if(fin)g.push({id:"arm",t:"Optional Week 4 arm finisher",s:"One controlled paired set after weights. Skip if fatigued or sore; this does not affect completion.",items:[fin]});
   bl.filter(b=>b.id!=="p").forEach(b=>g.push({id:b.id,t:b.t,s:b.s,items:mk(b)}));return g}
 const flat=d=>groups(d).flatMap(x=>x.items);
 const nameOf=x=>x.t==="w"?x.e[0]:x.it.n;
@@ -416,7 +469,7 @@ function homeView(){
  <div class="wsel">${[1,2,3,4].map(x=>`<button data-week="${x}" aria-pressed="${x===w}">Week ${x}<small>${x===curWeek()&&S.start?"Current week":IDS.filter(d=>progress(x,d)>=1).length+" of 6"}</small></button>`).join("")}</div>
  <div class="dashboard-grid"><section class="next-card"><div><span class="eyebrow">${nx===null?"Selected day":next===today&&w===curWeek()?"Today's session":"Up next"}</span><h2>${p?esc(p.n):"Recovery"}</h2><p class="session-meta">${esc(DAYNAME[next])} · ${p?p.ex.length+" exercises + mobility":"Light movement & mobility"}${pr>0&&pr<1?" · "+Math.round(pr*100)+"% complete":""}</p></div><button class="go" data-open="${next}" data-start>${PLAY}${pr>=1?"View workout":pr>0?"Continue workout":p?"Open workout":"Open recovery"}</button></section>
  <section class="metric-card"><h2>Weekly completion</h2><p>${done===6?"All training sessions logged.":"Sessions completed in week "+w}</p><div class="ring" style="--percent:${Math.round(done/6*100)}" role="img" aria-label="${done} of 6 sessions complete"><div class="ring-inner"><strong>${done}/6</strong><small>${Math.round(done/6*100)}%</small></div></div></section></div>
- <button class="focus-banner" data-go="arms"><span><svg class="i" viewBox="0 0 24 24"><path d="M7 17c1-5 3-8 6-7l2 2 3-2 3 4c-1 5-10 6-14 3l-4-7 4-6 4 1v3l-3 2"/></svg></span><span><strong>Arm training</strong><small>Single-arm curl options &amp; paired logging</small></span><span class="chev">${CHEV}</span></button>
+ ${w===4?`<button class="focus-banner" data-go="arms"><span><svg class="i" viewBox="0 0 24 24"><path d="M7 17c1-5 3-8 6-7l2 2 3-2 3 4c-1 5-10 6-14 3l-4-7 4-6 4 1v3l-3 2"/></svg></span><span><strong>Week 4 arm finishers</strong><small>Optional paired sets after Upper and Pull</small></span><span class="chev">${CHEV}</span></button>`:""}
  <div class="section-head"><h2>Weekly schedule</h2><span>Week ${w}</span></div><div class="week-grid">`;
  for(const [d,short] of DAYS){const pl=PLAN[d],pct=Math.round(progress(w,d)*100),isNext=nx===d,isDone=!!pl&&pct===100;const status=isDone?"Complete":isNext?"Up next":pct>0?pct+"% done":pl?"Planned":"Recovery";
  h+=`<button class="session-card${isNext?" is-next":""}${isDone?" is-done":""}" data-open="${d}" aria-label="${DAYNAME[d]}: ${pl?pl.n:"Recovery"}, ${status}"><span class="session-symbol"><svg viewBox="0 0 24 24" aria-hidden="true">${isDone?'<path d="M9.6 17.4 4.8 12.6l1.8-1.8 3 3 7.8-7.8 1.8 1.8z"/>':ICON[d]}</svg></span><span><span class="session-day">${DAYNAME[d]}${d===today&&w===curWeek()?" · Today":""}</span><strong class="session-title">${pl?esc(pl.n):"Recovery"}</strong><span class="mini-track" aria-hidden="true"><b style="width:${pct}%"></b></span></span><span class="session-status">${status}</span></button>`}
@@ -432,7 +485,7 @@ function dayView(){const d=V.day,w=V.week,p=PLAN[d],log=getLog(w,d)||{sets:{},dr
   else if(log.t0)h+=`<span>Workout time <span class="tn" id="clk">${mmss((Date.now()-log.t0)/1000)}</span></span>`;
   else h+=`<span>${p?"The clock starts when you tick your first set":"Your muscles grow while you rest"}</span>`;
   h+=`</div></div>`;
-  if(d===1||d===5)h+=`<button class="focus-banner" data-go="arms"><span><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></span><span><strong>Arm variations</strong><small>Choose a single-arm option in your curl slot.</small></span><span class="chev">${CHEV}</span></button>`;
+  if(w===4&&FINISHERS[d])h+=`<button class="focus-banner" data-go="arms"><span><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></span><span><strong>Week 4 arm finisher</strong><small>Optional addition after your original weights.</small></span><span class="chev">${CHEV}</span></button>`;
   h+=`<div class="sh"><h2>Exercises</h2><button class="link" data-warm aria-expanded="${!!V.warm}"><svg class="i" viewBox="0 0 24 24" style="width:22px"><path d="M12 3c2 3 5 4.5 5 9a5 5 0 0 1-10 0c0-2 1-3.4 2-4.5.3 1.5 1 2.5 2 3 0-3 .5-5.3 1-7.5z"/></svg>Warm-up</button></div>`;
   if(V.warm)h+=`<ul class="warm">${WARM.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
   if(!p)h+=`<p class="mute" style="margin:0 2px 6px">A walk or some light ball work is fine. Next session: ${esc(nextSession())}.</p>`;
@@ -442,7 +495,7 @@ function dayView(){const d=V.day,w=V.week,p=PLAN[d],log=getLog(w,d)||{sets:{},dr
     h+=g.id==="w"?rows:`<div class="grp"><p><b>${esc(g.t)}</b>${esc(g.s)}</p>${rows}</div>`});
   h+=`<div class="foot"><button id="clear">Clear this day</button></div>`;
   return h}
-function dayCta(){const d=V.day,w=V.week,log=getLog(w,d),all=flat(d),i=all.findIndex(x=>{const[a,b]=stOf(x,w,d);return a<b});
+function dayCta(){const d=V.day,w=V.week,log=getLog(w,d),all=flat(d),i=all.findIndex(x=>{if(x.optional)return false;const[a,b]=stOf(x,w,d);return a<b});
   if(log?.t1)return`<button class="go ghost" data-ent="0">Workout done · ${Math.round((log.t1-log.t0)/60000)} min</button>`;
   if(i<0&&log?.t0)return`<button class="go" id="finish">${CHECK}Finish workout</button>`;
   return`<button class="go" data-ent="${Math.max(0,i)}">${PLAY}${log?.t0?"Continue workout":"Start workout now"}</button>`}
@@ -472,10 +525,10 @@ function exView(){const all=flat(V.day),x=all[V.ent]||all[0];if(!x)return dayVie
   const w=V.week,nm=nameOf(x);
   let h=`<div class="bar"><button class="gbtn back" data-back="day" aria-label="Back to the workout">${BACK}</button><span class="pos">${V.ent+1} of ${all.length}</span></div>`;
   h+=stage(nm)+`<h1 class="xt1">${esc(nm)}</h1><div class="meta">`;
-  if(x.t==="w"){const e=x.e;h+=`<span>${e[1]} sets</span><span>${esc(e[6]||range(e)+" reps")}</span><span>${e[4]==="—"?"Full power":"RIR "+esc(e[4])}</span><span>Rest ${mmss(restOf(e,x.i))}</span>`}
+  if(x.t==="w"){const e=x.e;h+=`<span>${e[1]} set${e[1]===1?"":"s"}</span><span>${esc(e[6]||range(e)+" reps")}</span><span>${e[4]==="—"?"Full power":"RIR "+esc(e[4])}</span><span>Rest ${mmss(restOf(e,x.i))}</span>`}
   else{const[n,txt]=w<=2?x.it.a:x.it.b;h+=`${n>1?`<span>${n} sets</span>`:""}<span>${esc(txt)}</span>${x.it.rest?`<span>Rest ${mmss(x.it.rest)}</span>`:""}`}
   h+=`</div>`;const hint=x.t==="w"?lastHint(x.i,x.e):"";if(hint)h+=`<p class="hint">${esc(hint)}</p>`;
-  if(x.t==="w"&&armList(V.day,x.i).length)h+=armVariantPicker(w,V.day,x.i);
+  if(x.optional)h+=armVariantPicker(w,V.day,x.i);
   h+=`<div id="sets">${setsHTML(x)}</div>`;
   if(x.t==="w")h+=`<p class="note">${armChoice(w,V.day,x.i)?"Record both arms using actual values. The rest timer starts after both are logged. Grey numbers are your previous comparable set.":"Grey numbers are last week’s. Tick a set and the rest timer starts."}</p>`;
   h+=howCards(nm,x.t==="w"&&x.e[5]?TIPS[x.e[5]]:"",x.t==="d"?x.it.tip:(armChoice(w,V.day,x.i)?.tip||""));
@@ -488,19 +541,19 @@ function exCta(){const all=flat(V.day),nx=all[V.ent+1];
 let LIB=null;
 function libList(){if(LIB)return LIB;const m=new Map();const add=(n,g,where)=>{if(!m.has(n))m.set(n,{n,g,on:[]});const o=m.get(n);if(where&&!o.on.some(z=>z[0]===where[0]))o.on.push(where)};
   DAYS.forEach(([d])=>{PLAN[d]?.ex.forEach((e,i)=>add(e[0],"Weights",[d,"w",i]))});
-  Object.entries(ARM_OPTIONS).forEach(([key,vs])=>{const [d,i]=key.split(":").map(Number);vs.forEach(v=>add(v.name,"Arm variations",[d,"a",i]))});
+  Object.entries(FINISHERS).forEach(([day,f])=>{f.choices.forEach(v=>add(v.name,"Week 4 arm finishers",[+day,"a",f.i]))});
   DAYS.forEach(([d])=>{PRE[d]?.items.forEach((it,k)=>add(it.n,"Jumps and speed",[d,"p",k]))});
   COPEN.forEach((it,k)=>add(it.n,"Keeper extras",[3,"c",k]));RECOV.forEach((it,k)=>add(it.n,"Recovery",[0,"r",k]));MOB.forEach(it=>add(it.n,"Stretches",null));
   return LIB=[...m.values()]}
 const libSub=o=>{const k=window.ANIM?window.ANIM.keyFor(o.n):null,mm=k&&window.MUSCLE?.main?window.MUSCLE.main(k):"";return mm||o.g};
-function libRows(){const q=(V.q||"").trim().toLowerCase(),L=libList().filter(o=>!q||(o.n+" "+libSub(o)+" "+o.g+(o.g==="Arm variations"?" biceps":"")).toLowerCase().includes(q));
+function libRows(){const q=(V.q||"").trim().toLowerCase(),L=libList().filter(o=>!q||(o.n+" "+libSub(o)+" "+o.g+(o.g==="Week 4 arm finishers"?" biceps":"")).toLowerCase().includes(q));
   if(!L.length)return`<p class="empty">No exercise matches “${esc(V.q)}”.</p>`;let h="",g="";
   L.forEach(o=>{if(!q&&o.g!==g){g=o.g;h+=`<p class="lh">${esc(g)}</p>`}
     h+=`<button class="row" data-lib="${esc(o.n)}">${thumb(o.n)}<span><span class="nm">${esc(o.n)}</span><span class="sb">${esc(libSub(o))}</span></span><span class="st">${CHEV}</span></button>`});return h}
 function libView(){return`<header class="page-head"><h1>Exercises</h1><p>Find a movement, review its form or open its training slot.</p></header><label class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg><input id="q" type="search" placeholder="Find an exercise" value="${esc(V.q||"")}" autocomplete="off" aria-label="Find an exercise"></label><div class="lib-filters"><button data-filter="" aria-pressed="${!V.q}">All exercises</button><button data-filter="biceps" aria-pressed="${V.q==="biceps"}">Biceps</button><button data-filter="stretches" aria-pressed="${V.q==="stretches"}">Stretches</button></div><div id="libl">${libRows()}</div>`}
 function libxView(){const o=libList().find(z=>z.n===V.lib);if(!o)return libView();
   let h=`<div class="bar"><button class="gbtn back" data-back="lib" aria-label="Back to exercises">${BACK}</button></div>${stage(o.n)}<h1 class="xt1">${esc(o.n)}</h1>`;
-  if(o.on.length)h+=`<div class="on">${o.on.map(([d,b,k])=>`<button data-pd="${d}" data-pb="${b}" data-pk="${k}">${b==="a"?"Open slot · ":""}${DAYNAME[d]} · ${esc(PLAN[d]?PLAN[d].n:"Rest")}</button>`).join("")}</div>`;
+  if(o.on.length)h+=`<div class="on">${o.on.map(([d,b,k])=>`<button data-pd="${d}" data-pb="${b}" data-pk="${k}">${b==="a"?"Week 4 · ":""}${DAYNAME[d]} · ${esc(PLAN[d]?PLAN[d].n:"Rest")}</button>`).join("")}</div>`;
   else h+=`<p class="mute" style="margin:0">After every workout, in the stretch list.</p>`;
   const it=[...COPEN,...RECOV,...Object.values(PRE).flatMap(p=>p.items)].find(z=>z.n===o.n);
   const sk=DAYS.map(([d])=>PLAN[d]?.ex.find(e=>e[0]===o.n)).find(Boolean);
@@ -518,7 +571,7 @@ function meView(){const st=S.start||ymd(mondayOf(new Date()));
   MAIN.forEach(([n,d,i,low])=>{h+=`<tr><td>${n}</td>`+[1,2,3,4].map(w=>`<td>${best(w,d,i,low)}</td>`).join("")+`</tr>`});
   h+=`<tr><td>Bodyweight (kg)</td>`+[1,2,3,4].map(w=>`<td><input id="bw-${w}" inputmode="decimal" data-bw="${w}" value="${esc(S.bw[w]??"")}" aria-label="Week ${w} bodyweight"></td>`).join("")+`</tr></tbody></table></div><p class="note" style="margin-bottom:0">Best set = heaviest ticked set (weight × reps). Weigh yourself at the same time each week, in the morning.</p></div>`;
   h+=`<div class="card"><h3>Week 1 started on</h3><input id="start" class="date" type="date" value="${esc(st)}"><p class="note" style="margin-bottom:0">This sets which week is "this week". It's set on its own the first time you tick a set.</p></div>`;
-  if(!col)h+=`<div class="card"><h3>Backup</h3><p class="mute" style="font-size:15px">Workout logs and arm preferences live on this device. Copy a backup regularly and keep it somewhere private.</p><div class="btns"><button class="btn" id="bk-copy">Copy backup</button><button class="btn gh" id="bk-show">Restore a backup</button></div><p class="note" id="bk-msg"></p><div id="bk-box" hidden><textarea id="bk-text" rows="4" placeholder="Paste your backup here"></textarea><button class="btn" id="bk-load" style="margin-top:8px">Restore</button></div></div>`;
+  if(!col)h+=`<div class="card"><h3>Keep your workout data</h3><p class="mute" style="font-size:15px">The original logs remain in this device’s storage. Download or copy a private backup before removing the app or clearing Safari data. A device recovery copy is available only if its storage still exists.</p><div class="btns"><button class="btn" id="bk-download">Download backup</button><button class="btn gh" id="bk-copy">Copy backup</button><button class="btn gh" id="bk-show">Restore a backup</button>${localRecoveryCopies().length?`<button class="btn gh" id="bk-recover">Recover device copy</button>`:""}</div><p class="note" id="bk-msg" role="status"></p><div id="bk-box" hidden><label>Choose a saved backup file<input type="file" id="bk-file" accept=".json,application/json" style="display:block;width:100%;margin:8px 0 16px"></label><label>Or paste your backup (JSON)<textarea id="bk-text" rows="4" placeholder="Paste your backup here"></textarea></label><button class="btn" id="bk-load" style="margin-top:8px">Merge missing records</button><p class="note">Existing recorded sets will not be replaced.</p></div></div>`;
   h+=`<h2 style="font-size:28px;margin:30px 2px 4px">Guide</h2>${GUIDE}<p class="note" id="sync">${esc(NOTE)}</p>`;
   return h}
 
@@ -539,12 +592,12 @@ function go(scr,extra){Object.assign(V,{scr},extra||{});render()}
 document.addEventListener("click",e=>{
   const g=e.target.closest("[data-go]");if(g){go(g.dataset.go);return}
   const af=e.target.closest("[data-arm-focus]");if(af){S.armFocus=af.dataset.armFocus;persistLocal();render(true);return}
-  const ao=e.target.closest("[data-arm-open]");if(ao){const [d,i]=ao.dataset.armOpen.split(":").map(Number);V.day=d;go("ex",{ent:flat(d).findIndex(x=>x.t==="w"&&x.i===i)});return}
-  const av=e.target.closest("[data-arm-variant]");if(av){const i=+av.dataset.slot,choice=av.dataset.armVariant;if(slotLocked(V.week,V.day,i))return;if(choice!=="original"&&!armList(V.day,i).some(x=>x.id===choice))return;
-   const log=getLog(V.week,V.day,true);log.armVariants=log.armVariants||{};if(choice==="original")delete log.armVariants[i];else log.armVariants[i]=choice;touchLog(log);render(true);return}
+  const ao=e.target.closest("[data-arm-open]");if(ao){const [d,i]=ao.dataset.armOpen.split(":").map(Number);V.week=4;V.day=d;const idx=flat(d).findIndex(x=>x.t==="w"&&x.i===i&&x.optional);if(idx>=0)go("ex",{ent:idx});return}
+  const av=e.target.closest("[data-arm-variant]");if(av){const i=+av.dataset.slot,choice=av.dataset.armVariant;if(V.week!==4||!isFinisher(V.day,i)||slotLocked(V.week,V.day,i)||!armList(V.day,i).some(x=>x.id===choice))return;
+   const log=getLog(V.week,V.day,true);log.armVariants=log.armVariants||{};log.armVariants[i]=choice;touchLog(log);render(true);return}
   const at=e.target.closest("[data-arm-tick]");if(at){const i=+at.dataset.i,j=+at.dataset.j,log=getLog(V.week,V.day,true);if(!armChoice(V.week,V.day,i))return;const s=armPaired(log,i,j);
    if(!s.d){if(!["left","right"].every(side=>validArm(s.arms[side]?.kg,s.arms[side]?.r))){const err=at.parentElement.querySelector(".pair-error");err.hidden=false;err.textContent="Enter a valid weight and positive whole-number reps for both arms.";return}
-    s.d=true;if(!log.t0)log.t0=Date.now();if(!S.start){S.start=ymd(mondayOf(new Date()));touchSettings()}startRest(90);
+    s.d=true;if(!isFinisher(V.day,i)){if(!log.t0)log.t0=Date.now();if(!S.start){S.start=ymd(mondayOf(new Date()));touchSettings()}}startRest(90);
    }else s.d=false;touchLog(log);render(true);return}
   const filter=e.target.closest("[data-filter]");if(filter){V.q=filter.dataset.filter;render(true);return}
   const bk=e.target.closest("[data-back]");if(bk){go(bk.dataset.back);return}
@@ -554,7 +607,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("[data-warm]")){V.warm=!V.warm;render(true);return}
   const en=e.target.closest("[data-ent]");if(en){go("ex",{ent:+en.dataset.ent});return}
   const lb=e.target.closest("[data-lib]");if(lb){go("libx",{lib:lb.dataset.lib});return}
-  const pd=e.target.closest("[data-pd]");if(pd){const d=+pd.dataset.pd,b=pd.dataset.pb,k=+pd.dataset.pk;V.day=d;
+  const pd=e.target.closest("[data-pd]");if(pd){const d=+pd.dataset.pd,b=pd.dataset.pb,k=+pd.dataset.pk;if(b==="a")V.week=4;V.day=d;
     const idx=flat(d).findIndex(x=>b==="w"||b==="a"?x.t==="w"&&x.i===k:x.t==="d"&&x.b===b&&x.k===k);go("ex",{ent:Math.max(0,idx)});return}
   const k=e.target.closest(".tick");
   if(k){const i=+k.dataset.i,j=+k.dataset.j,log=getLog(V.week,V.day,true),s=setOf(log,i,j);
@@ -572,20 +625,26 @@ document.addEventListener("click",e=>{
     if(arr[x]){if(!log.t0)log.t0=Date.now();if(!S.start){S.start=ymd(mondayOf(new Date()));touchSettings()}if(+pl.dataset.rest>0)startRest(+pl.dataset.rest)}
     touchLog(log);refresh();return}
   const id=e.target.closest("button")?.id;
-  if(id==="bk-copy"){const txt=JSON.stringify({start:S.start,bw:S.bw,sAt:S.sAt,logs:S.logs,armFocus:S.armFocus});
+  if(id==="bk-download"){downloadBackup();$("bk-msg").textContent="Save the downloaded JSON to Files or another private location.";return}
+  if(id==="bk-copy"){const txt=backupText();
     navigator.clipboard.writeText(txt).then(()=>{$("bk-msg").textContent="Backup copied. Paste it into a note."},()=>{$("bk-box").hidden=false;$("bk-text").value=txt;$("bk-msg").textContent="Couldn't copy automatically. Select the text below and copy it."});return}
   if(id==="bk-show"){$("bk-box").hidden=false;$("bk-text").focus();return}
-  if(id==="bk-load"){try{const d=JSON.parse($("bk-text").value);if(!d||typeof d.logs!=="object")throw 0;
-    S.start=d.start||null;S.bw=d.bw||{};S.sAt=d.sAt||Date.now();S.logs=d.logs;S.armFocus=["left","right","none"].includes(d.armFocus)?d.armFocus:"none";persistLocal();V.week=curWeek();render(true);$("bk-msg").textContent="Backup restored."}
-    catch(err){$("bk-msg").textContent="That doesn't look like a backup from this app. Nothing was changed."}return}
+  if(id==="bk-recover"){const copies=localRecoveryCopies();if(!copies.length){$("bk-msg").textContent="No retained device copy was found.";return}
+    let added=0,skipped=0;for(const d of copies){const r=mergeBackup(d);added+=r.added;skipped+=r.skipped}
+    persistLocal();V.week=curWeek();render(true);$("bk-msg").textContent=added?"Recovered "+added+" missing record(s). Existing values kept.": "No additional missing records found. Existing values kept.";return}
+  if(id==="bk-load"){const d=readBackup($("bk-text").value);if(!d){$("bk-msg").textContent="That does not look like a valid gym tracker backup. Nothing was changed.";return}
+    const {added,skipped}=mergeBackup(d);persistLocal();V.week=curWeek();render(true);
+    $("bk-msg").textContent=added?"Restored "+added+" missing record(s). "+(skipped?skipped+" conflicting existing set(s) kept.":"Existing records kept."):"No missing records found. Existing records kept.";return}
   if(id==="finish"){const log=getLog(V.week,V.day);if(log){log.t1=Date.now();touchLog(log);T.on=false;render(true)}return}
-  if(id==="clear"){const b=$("clear");if(Date.now()-clearArm<4000){const log=getLog(V.week,V.day);if(log){S.logs[log.key]={key:log.key,sets:{},dr:{},t0:0,t1:0,at:Date.now()};save(log.key)}clearArm=0;render(true)}
+  if(id==="clear"){const b=$("clear");if(Date.now()-clearArm<4000){const log=getLog(V.week,V.day);if(log){try{localStorage.setItem(UNDO_KEY,backupText())}catch(e){}S.logs[log.key]={key:log.key,sets:{},dr:{},t0:0,t1:0,at:Date.now()};save(log.key)}clearArm=0;render(true)}
     else{clearArm=Date.now();b.textContent="Tap again to clear this day";setTimeout(()=>{if($("clear"))$("clear").textContent="Clear this day"},4000)}return}
 });
+document.addEventListener("change",async e=>{if(e.target.id!=="bk-file"||!e.target.files?.[0])return;try{const raw=await e.target.files[0].text();if(!readBackup(raw)){ $("bk-msg").textContent="That file is not a valid gym tracker backup.";return} $("bk-text").value=raw; $("bk-msg").textContent="Backup file ready. Tap Merge missing records to restore it."}catch(e){$("bk-msg").textContent="Couldn't read this backup file."}});
 document.addEventListener("input",e=>{const el=e.target;
   if(el.id==="q"){V.q=el.value;$("libl").innerHTML=libRows();document.querySelectorAll("[data-filter]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.filter===V.q)));fillThumbs();return}
   if(el.dataset.armField){const log=getLog(V.week,V.day,true),s=armPaired(log,+el.dataset.i,+el.dataset.j),side=el.dataset.armSide,field=el.dataset.armField;
    if(!["left","right"].includes(side)||!["kg","r"].includes(field))return;
+   const idx=+el.dataset.i,choice=armChoice(V.week,V.day,idx);if(!choice)return;if(isFinisher(V.day,idx)){log.armVariants=log.armVariants||{};log.armVariants[idx]=choice.id;}
    s.arms[side]=s.arms[side]||{};s.arms[side][field]=el.value.trim();
    if(s.d){s.d=false;const box=el.closest(".arm-pair");box.classList.remove("done");box.querySelector(".pair-tick").setAttribute("aria-pressed","false");box.querySelector(".pair-tick").textContent="Log both arms";box.querySelector(".pair-head small").textContent="10–12 reps per arm"}
    touchLog(log);syncVariantPicker(+el.dataset.i);return}

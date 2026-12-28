@@ -1,4 +1,4 @@
-const CACHE = "gym-tracker-v19";
+const CACHE = "gym-tracker-v20";
 const ASSETS = ["./", "./index.html", "./pro.css", "./anims.js", "./tips.js", "./muscles.js", "./manifest.webmanifest", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
@@ -24,7 +24,7 @@ self.addEventListener("fetch", e => {
     const home = new URL("./", self.location).pathname;
     if (url.pathname !== home && url.pathname !== home + "index.html") return;
     e.respondWith(fetch(req)
-      .then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put("./index.html", "./pro.css", copy)); return res; })
+      .then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put("./index.html", copy)); } return res; })
       .catch(() => caches.match("./index.html")));
     return;
   }
