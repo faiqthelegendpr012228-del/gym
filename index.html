@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Gym">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0b0e11">
+<meta name="theme-color" content="#100e0d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -195,7 +195,7 @@ body.lib .timer,body.me .timer{bottom:calc(96px + env(safe-area-inset-bottom,0px
 <main id="main"></main>
 <div id="ctab"></div>
 <nav class="nav" id="nav" aria-label="Sections">
-  <button data-go="home"><svg class="i" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-5.5h4V20"/></svg>Home</button>
+  <button data-go="home"><svg class="i" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><path d="M10 20v-5.5h4V20"/></svg>Training</button>
   <button data-go="lib"><svg class="i" viewBox="0 0 24 24"><rect x="1.5" y="8.5" width="4" height="7" rx="1.5"/><rect x="18.5" y="8.5" width="4" height="7" rx="1.5"/><rect x="5.5" y="6.5" width="3.5" height="11" rx="1.5"/><rect x="15" y="6.5" width="3.5" height="11" rx="1.5"/><path d="M9 12h6"/></svg>Exercises</button>
   <button data-go="arms"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17c1.7-7 5.5-9 7.5-7.5l1.5 2 3-2.5 2 2.4c.8 1.1 1.2 3.5-.1 5.2-2 2.8-9.1 3.9-13.9.4Z"/><path d="M6 17 3 10l4-6 4 1v3L8 10"/></svg>Arms</button>
   <button data-go="me"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V13"/><path d="M10 20V8"/><path d="M16 20v-5"/><path d="M21 20V4"/></svg>Progress</button>
@@ -465,11 +465,11 @@ function homeView(){
  const w=V.week,done=IDS.filter(d=>progress(w,d)>=1).length,nx=upNext(),today=new Date().getDay(),next=nx!=null?nx:today;
  const p=PLAN[next],pr=progress(w,next),focus=["Learn the lifts","Build consistency","Progress with control","Review your progress"][w-1];
  let h=`<div class="topline"><div class="logo-lock"><span class="logo-mark"><svg class="i" viewBox="0 0 24 24"><path d="M4 7v10M8 5v14M16 5v14M20 7v10M8 12h8"/></svg></span>Gym tracker</div><span class="today-date">${esc(dfmt(new Date()))}</span></div>
- <header class="dash-top"><div><h1>Training.</h1><p>Week ${w} of 4 · ${focus}</p></div></header>
+ <header class="dash-top"><div><p class="dash-kicker">Your training plan</p><h1>Build your<br>strength<span>.</span></h1><p>Week ${w} of 4 · ${focus}</p></div><div class="week-chip" aria-label="Week ${w} of 4"><span>Week</span><strong>${String(w).padStart(2,"0")}</strong><small>of 04</small></div></header>
  <div class="wsel">${[1,2,3,4].map(x=>`<button data-week="${x}" aria-pressed="${x===w}">Week ${x}<small>${x===curWeek()&&S.start?"Current week":IDS.filter(d=>progress(x,d)>=1).length+" of 6"}</small></button>`).join("")}</div>
- <div class="dashboard-grid"><section class="next-card"><div><span class="eyebrow">${nx===null?"Selected day":next===today&&w===curWeek()?"Today's session":"Up next"}</span><h2>${p?esc(p.n):"Recovery"}</h2><p class="session-meta">${esc(DAYNAME[next])} · ${p?p.ex.length+" exercises + mobility":"Light movement & mobility"}${pr>0&&pr<1?" · "+Math.round(pr*100)+"% complete":""}</p></div><button class="go" data-open="${next}" data-start>${PLAY}${pr>=1?"View workout":pr>0?"Continue workout":p?"Open workout":"Open recovery"}</button></section>
- <section class="metric-card"><h2>Weekly completion</h2><p>${done===6?"All training sessions logged.":"Sessions completed in week "+w}</p><div class="ring" style="--percent:${Math.round(done/6*100)}" role="img" aria-label="${done} of 6 sessions complete"><div class="ring-inner"><strong>${done}/6</strong><small>${Math.round(done/6*100)}%</small></div></div></section></div>
- ${w===4?`<button class="focus-banner" data-go="arms"><span><svg class="i" viewBox="0 0 24 24"><path d="M7 17c1-5 3-8 6-7l2 2 3-2 3 4c-1 5-10 6-14 3l-4-7 4-6 4 1v3l-3 2"/></svg></span><span><strong>Week 4 arm finishers</strong><small>Optional paired sets after Upper and Pull</small></span><span class="chev">${CHEV}</span></button>`:""}
+ <div class="dashboard-grid"><section class="next-card"><div><span class="eyebrow">${nx===null?"Selected day":next===today&&w===curWeek()?"Today's session":"Up next"}</span><h2>${p?esc(p.n):"Recovery"}</h2><p class="session-meta">${esc(DAYNAME[next])} · ${p?p.ex.length+" exercises + mobility":"Light movement & mobility"}</p><div class="hero-progress" role="img" aria-label="Workout ${Math.round(pr*100)}% complete"><span>Workout progress</span><strong>${Math.round(pr*100)}%</strong><i aria-hidden="true"><b style="width:${Math.round(pr*100)}%"></b></i></div></div><button class="go" data-open="${next}" data-start>${PLAY}${pr>=1?"View workout":pr>0?"Continue workout":p?"Open workout":"Open recovery"}</button></section>
+ <div class="dashboard-side"><section class="metric-card"><h2>Weekly completion</h2><p>${done===6?"All training sessions logged.":"Sessions completed in week "+w}</p><div class="ring" style="--percent:${Math.round(done/6*100)}" role="img" aria-label="${done} of 6 sessions complete"><div class="ring-inner"><strong>${done}/6</strong><small>${Math.round(done/6*100)}%</small></div></div></section>
+ ${w===4?`<button class="focus-banner" data-go="arms"><span><svg class="i" viewBox="0 0 24 24"><path d="M7 17c1-5 3-8 6-7l2 2 3-2 3 4c-1 5-10 6-14 3l-4-7 4-6 4 1v3l-3 2"/></svg></span><span><strong>Week 4 arm finishers</strong><small>Optional paired sets after Upper and Pull</small></span><span class="chev">${CHEV}</span></button>`:""}</div></div>
  <div class="section-head"><h2>Weekly schedule</h2><span>Week ${w}</span></div><div class="week-grid">`;
  for(const [d,short] of DAYS){const pl=PLAN[d],pct=Math.round(progress(w,d)*100),isNext=nx===d,isDone=!!pl&&pct===100;const status=isDone?"Complete":isNext?"Up next":pct>0?pct+"% done":pl?"Planned":"Recovery";
  h+=`<button class="session-card${isNext?" is-next":""}${isDone?" is-done":""}" data-open="${d}" aria-label="${DAYNAME[d]}: ${pl?pl.n:"Recovery"}, ${status}"><span class="session-symbol"><svg viewBox="0 0 24 24" aria-hidden="true">${isDone?'<path d="M9.6 17.4 4.8 12.6l1.8-1.8 3 3 7.8-7.8 1.8 1.8z"/>':ICON[d]}</svg></span><span><span class="session-day">${DAYNAME[d]}${d===today&&w===curWeek()?" · Today":""}</span><strong class="session-title">${pl?esc(pl.n):"Recovery"}</strong><span class="mini-track" aria-hidden="true"><b style="width:${pct}%"></b></span></span><span class="session-status">${status}</span></button>`}
