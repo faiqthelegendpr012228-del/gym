@@ -338,3 +338,18 @@ input::placeholder{color:#aa978b}
   .pair-row{grid-template-columns:49px minmax(0,1fr) minmax(0,1fr);gap:6px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Stretching is a separate optional post-workout section. */
+.completion-note{margin:0 2px 13px;color:var(--mute);font-size:14px;line-height:1.45}
+details.stretch-group{padding:0 12px 0;border-color:var(--line);background:var(--card)}
+details.stretch-group summary{display:flex;align-items:center;gap:12px;min-height:66px;padding:13px 4px;list-style:none;cursor:pointer}
+details.stretch-group summary::-webkit-details-marker{display:none}
+details.stretch-group summary>span:first-child{flex:1;min-width:0}
+details.stretch-group summary strong{display:block;font-weight:730;font-size:16px;color:var(--ink)}
+details.stretch-group summary small{display:block;color:var(--mute);font-size:12px;margin-top:4px}
+details.stretch-group .stretch-count{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+details.stretch-group .stretch-chevron{display:grid;place-items:center;color:var(--ember);flex:none;transform:rotate(90deg)}
+details.stretch-group[open] .stretch-chevron{transform:rotate(-90deg)}
+details.stretch-group[open]{padding-bottom:6px}
+details.stretch-group[open] summary{border-bottom:1px solid var(--line);margin-bottom:12px}
+details.stretch-group>p{margin:0 4px 12px}

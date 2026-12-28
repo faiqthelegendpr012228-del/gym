@@ -245,7 +245,7 @@ const MOB=[["Kneeling hip flexor stretch","2 × 30 s each side"],["Hamstring str
 function blocks(d){const o=[];if(PRE[d])o.push({id:"p",t:PRE[d].t,s:PRE[d].s,items:PRE[d].items});
   if(d===3)o.push({id:"c",t:"Groin, core and Achilles",s:"Strong inner thighs protect your groin when you dive. Strong calves and Achilles tendons help you push off and land.",items:COPEN});
   if(d===0)o.push({id:"r",t:"Recovery",s:"For sore muscles. Easy effort only, then do your stretches below.",items:RECOV});
-  o.push({id:"m",t:"Stretch (12 min)",s:"Every day, after training. Ease into a mild stretch, never bounce or push into pain.",items:MOB});return o}
+  o.push({id:"m",t:"Stretch (12 min)",s:"Optional after training. Ease into a mild stretch, never bounce or push into pain. This does not count toward workout completion.",items:MOB,optional:true});return o}
 const DAYS=[[1,"Mon"],[2,"Tue"],[3,"Wed"],[4,"Thu"],[5,"Fri"],[6,"Sat"],[0,"Sun"]];
 const TIPS={
  bench:"Start 20–30% lighter than your Smith machine weight. Use safety bars or a spotter and wrap your thumbs around the bar. Shoulder blades squeezed, feet planted, lower to your lower chest, press up and slightly back.",
@@ -275,7 +275,7 @@ const lk=(w,d)=>"w"+w+"-d"+d;
 function getLog(w,d,make){const k=lk(w,d);if(!S.logs[k]&&make){S.logs[k]={key:k,sets:{},dr:{},t0:0,t1:0,at:0}}return S.logs[k]}
 function setOf(log,i,j){log.sets[i]=log.sets[i]||[];log.sets[i][j]=log.sets[i][j]||{kg:"",r:"",d:false};return log.sets[i][j]}
 function progress(w,d){const p=PLAN[d];if(!p)return 0;const log=getLog(w,d);let tot=0,dn=0;p.ex.forEach((e,i)=>{tot+=e[1];for(let j=0;j<e[1];j++)if(log?.sets?.[i]?.[j]?.d)dn++});
-  blocks(d).forEach(b=>b.items.forEach((it,k)=>{const n=(w<=2?it.a:it.b)[0];tot+=n;for(let s=0;s<n;s++)if(log?.dr?.[b.id+"-"+k]?.[s])dn++}));return tot?dn/tot:0}
+  blocks(d).filter(b=>!b.optional).forEach(b=>b.items.forEach((it,k)=>{const n=(w<=2?it.a:it.b)[0];tot+=n;for(let s=0;s<n;s++)if(log?.dr?.[b.id+"-"+k]?.[s])dn++}));return tot?dn/tot:0}
 const IDS=[1,2,3,4,5,6];
 /* Alternative exercise slots retain the original numeric log indices. A variant
    is selected per workout, never retroactively applied to old training data. */
@@ -288,7 +288,7 @@ const FINISHERS={
  1:{i:PLAN[1].ex.length,choices:[...ARM_OPTIONS["1:5"]]},
  5:{i:PLAN[5].ex.length,choices:[...ARM_OPTIONS["5:4"],...ARM_OPTIONS["5:5"]]}
 };
-const isFinisher=(d,i)=>FINISHERS[d]?.i===i;
+const isFinisher=(d,i)=>!!FINISHERS[d]&&FINISHERS[d].i===i;
 const armList=(d,i)=>isFinisher(d,i)?FINISHERS[d].choices:ARM_OPTIONS[d+":"+i]||[];
 const armChoice=(w,d,i)=>{
  const choices=armList(d,i),selected=choices.find(v=>v.id===getLog(w,d)?.armVariants?.[i]);
@@ -440,12 +440,13 @@ let NOTE="";function syncNote(t){NOTE=t;const el=$("sync");if(el)el.textContent=
 
 const range=e=>e[2]===e[3]?e[2]:e[2]+"–"+e[3];
 const restOf=(e,i)=>e[8]||(i===0?150:90);
-function groups(d){const g=[],bl=blocks(d),mk=b=>b.items.map((it,k)=>({t:"d",b:b.id,k,it}));
+function groups(d){const g=[],bl=blocks(d),mk=b=>b.items.map((it,k)=>({t:"d",b:b.id,k,it,optional:!!b.optional}));
   bl.filter(b=>b.id==="p").forEach(b=>g.push({id:b.id,t:b.t,s:b.s,items:mk(b)}));
   if(PLAN[d]&&PLAN[d].ex.length)g.push({id:"w",items:PLAN[d].ex.map((e,i)=>({t:"w",i,e:armExercise(V.week,d,i,e)}))});
   const fin=finisherExercise(V.week,d);if(fin)g.push({id:"arm",t:"Optional Week 4 arm finisher",s:"One controlled paired set after weights. Skip if fatigued or sore; this does not affect completion.",items:[fin]});
-  bl.filter(b=>b.id!=="p").forEach(b=>g.push({id:b.id,t:b.t,s:b.s,items:mk(b)}));return g}
+  bl.filter(b=>b.id!=="p").forEach(b=>g.push({id:b.id,t:b.t,s:b.s,optional:!!b.optional,items:mk(b)}));return g}
 const flat=d=>groups(d).flatMap(x=>x.items);
+const isStretch=x=>x?.t==="d"&&x.b==="m";
 const nameOf=x=>x.t==="w"?x.e[0]:x.it.n;
 function subOf(x,w){if(x.t==="w"){const e=x.e;return`${e[1]} set${e[1]>1?"s":""} × ${e[6]||range(e)+" reps"}`}
   const [n,txt]=w<=2?x.it.a:x.it.b;return n>1?`${n} sets × ${txt}`:txt}
@@ -467,11 +468,11 @@ function homeView(){
  let h=`<div class="topline"><div class="logo-lock"><span class="logo-mark"><svg class="i" viewBox="0 0 24 24"><path d="M4 7v10M8 5v14M16 5v14M20 7v10M8 12h8"/></svg></span>Gym tracker</div><span class="today-date">${esc(dfmt(new Date()))}</span></div>
  <header class="dash-top"><div><p class="dash-kicker">Your training plan</p><h1>Build your<br>strength<span>.</span></h1><p>Week ${w} of 4 · ${focus}</p></div><div class="week-chip" aria-label="Week ${w} of 4"><span>Week</span><strong>${String(w).padStart(2,"0")}</strong><small>of 04</small></div></header>
  <div class="wsel">${[1,2,3,4].map(x=>`<button data-week="${x}" aria-pressed="${x===w}">Week ${x}<small>${x===curWeek()&&S.start?"Current week":IDS.filter(d=>progress(x,d)>=1).length+" of 6"}</small></button>`).join("")}</div>
- <div class="dashboard-grid"><section class="next-card"><div><span class="eyebrow">${nx===null?"Selected day":next===today&&w===curWeek()?"Today's session":"Up next"}</span><h2>${p?esc(p.n):"Recovery"}</h2><p class="session-meta">${esc(DAYNAME[next])} · ${p?p.ex.length+" exercises + mobility":"Light movement & mobility"}</p><div class="hero-progress" role="img" aria-label="Workout ${Math.round(pr*100)}% complete"><span>Workout progress</span><strong>${Math.round(pr*100)}%</strong><i aria-hidden="true"><b style="width:${Math.round(pr*100)}%"></b></i></div></div><button class="go" data-open="${next}" data-start>${PLAY}${pr>=1?"View workout":pr>0?"Continue workout":p?"Open workout":"Open recovery"}</button></section>
+ <div class="dashboard-grid"><section class="next-card"><div><span class="eyebrow">${nx===null?"Selected day":next===today&&w===curWeek()?"Today's session":"Up next"}</span><h2>${p?esc(p.n):"Recovery"}</h2><p class="session-meta">${esc(DAYNAME[next])} · ${p?p.ex.length+" exercises"+(PRE[next]||next===3?" + training drills":""):"Light movement & mobility"}</p><div class="hero-progress" role="img" aria-label="Workout ${Math.round(pr*100)}% complete"><span>Workout progress</span><strong>${Math.round(pr*100)}%</strong><i aria-hidden="true"><b style="width:${Math.round(pr*100)}%"></b></i></div></div><button class="go" data-open="${next}" data-start>${PLAY}${pr>=1?"View workout":pr>0?"Continue workout":p?"Open workout":"Open recovery"}</button></section>
  <div class="dashboard-side"><section class="metric-card"><h2>Weekly completion</h2><p>${done===6?"All training sessions logged.":"Sessions completed in week "+w}</p><div class="ring" style="--percent:${Math.round(done/6*100)}" role="img" aria-label="${done} of 6 sessions complete"><div class="ring-inner"><strong>${done}/6</strong><small>${Math.round(done/6*100)}%</small></div></div></section>
  ${w===4?`<button class="focus-banner" data-go="arms"><span><svg class="i" viewBox="0 0 24 24"><path d="M7 17c1-5 3-8 6-7l2 2 3-2 3 4c-1 5-10 6-14 3l-4-7 4-6 4 1v3l-3 2"/></svg></span><span><strong>Week 4 arm finishers</strong><small>Optional paired sets after Upper and Pull</small></span><span class="chev">${CHEV}</span></button>`:""}</div></div>
  <div class="section-head"><h2>Weekly schedule</h2><span>Week ${w}</span></div><div class="week-grid">`;
- for(const [d,short] of DAYS){const pl=PLAN[d],pct=Math.round(progress(w,d)*100),isNext=nx===d,isDone=!!pl&&pct===100;const status=isDone?"Complete":isNext?"Up next":pct>0?pct+"% done":pl?"Planned":"Recovery";
+ for(const [d,short] of DAYS){const pl=PLAN[d],prg=progress(w,d),pct=Math.round(prg*100),isNext=nx===d,isDone=!!pl&&prg>=1;const status=isDone?"Complete":isNext?"Up next":pct>0?pct+"% done":pl?"Planned":"Recovery";
  h+=`<button class="session-card${isNext?" is-next":""}${isDone?" is-done":""}" data-open="${d}" aria-label="${DAYNAME[d]}: ${pl?pl.n:"Recovery"}, ${status}"><span class="session-symbol"><svg viewBox="0 0 24 24" aria-hidden="true">${isDone?'<path d="M9.6 17.4 4.8 12.6l1.8-1.8 3 3 7.8-7.8 1.8 1.8z"/>':ICON[d]}</svg></span><span><span class="session-day">${DAYNAME[d]}${d===today&&w===curWeek()?" · Today":""}</span><strong class="session-title">${pl?esc(pl.n):"Recovery"}</strong><span class="mini-track" aria-hidden="true"><b style="width:${pct}%"></b></span></span><span class="session-status">${status}</span></button>`}
  return h+`</div><div class="coach"><span class="av"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg></span><div><p><strong>This week's focus</strong></p><p>${esc(FOCUS[w-1])}</p></div></div>`;
 }
@@ -481,23 +482,25 @@ function dayView(){const d=V.day,w=V.week,p=PLAN[d],log=getLog(w,d)||{sets:{},dr
   let h=`<div class="bar"><button class="gbtn back" data-back="home" aria-label="Back to home">${BACK}</button></div>`;
   h+=`<div class="hero" style="--hc:${HUE[d]}"><small>Week ${w} · ${DAYNAME[d]}</small><h1>${p?esc(p.n):"Rest day"}</h1></div>`;
   h+=`<div class="info"><span class="ic"><svg class="i" viewBox="0 0 24 24" style="width:24px"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><div><b>${esc(dfmt(dateOf(w,d)))}</b>`;
-  if(log.t1)h+=`<span>Done in ${Math.round((log.t1-log.t0)/60000)} min</span>`;
-  else if(log.t0)h+=`<span>Workout time <span class="tn" id="clk">${mmss((Date.now()-log.t0)/1000)}</span></span>`;
-  else h+=`<span>${p?"The clock starts when you tick your first set":"Your muscles grow while you rest"}</span>`;
+  if(log.t1&&(!p||progress(w,d)>=1))h+=`<span>Done in ${Math.round((log.t1-log.t0)/60000)} min</span>`;
+  else if(log.t0&&!log.t1)h+=`<span>Workout time <span class="tn" id="clk">${mmss((Date.now()-log.t0)/1000)}</span></span>`;
+  else h+=`<span>${p?(log.t1?"Required exercises remaining":"The clock starts when you tick your first set"):"Your muscles grow while you rest"}</span>`;
   h+=`</div></div>`;
   if(w===4&&FINISHERS[d])h+=`<button class="focus-banner" data-go="arms"><span><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></span><span><strong>Week 4 arm finisher</strong><small>Optional addition after your original weights.</small></span><span class="chev">${CHEV}</span></button>`;
   h+=`<div class="sh"><h2>Exercises</h2><button class="link" data-warm aria-expanded="${!!V.warm}"><svg class="i" viewBox="0 0 24 24" style="width:22px"><path d="M12 3c2 3 5 4.5 5 9a5 5 0 0 1-10 0c0-2 1-3.4 2-4.5.3 1.5 1 2.5 2 3 0-3 .5-5.3 1-7.5z"/></svg>Warm-up</button></div>`;
+  if(p)h+=`<p class="completion-note">${progress(w,d)>=1?"✓ Required workout complete.":"Only required workout exercises and training drills count toward completion."}</p>`;
   if(V.warm)h+=`<ul class="warm">${WARM.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
   if(!p)h+=`<p class="mute" style="margin:0 2px 6px">A walk or some light ball work is fine. Next session: ${esc(nextSession())}.</p>`;
   let n=0;
   groups(d).forEach(g=>{const rows=g.items.map(x=>{const idx=n++,[dn,tot]=stOf(x,w,d),hint=x.t==="w"?lastHint(x.i,x.e):"";
       return`<button class="row" data-ent="${idx}">${thumb(nameOf(x))}<span><span class="nm">${esc(nameOf(x))}</span><span class="sb${hint?" g":""}">${esc(subOf(x,w))}${hint?" · "+esc(hint):""}</span></span>${dn>=tot?`<span class="st ok" aria-label="done">${CHECK}</span>`:dn?`<span class="st pt">${dn}/${tot}</span>`:`<span class="st">${CHEV}</span>`}</button>`}).join("");
-    h+=g.id==="w"?rows:`<div class="grp"><p><b>${esc(g.t)}</b>${esc(g.s)}</p>${rows}</div>`});
+    if(g.id==="m"){const [dn,tot]=g.items.reduce(([a,b],x)=>{const [i,j]=stOf(x,w,d);return[a+i,b+j]},[0,0]);h+=`<details class="grp stretch-group"><summary><span><strong>${esc(g.t)}</strong><small>Optional · not counted toward completion</small></span><span class="stretch-count">${dn}/${tot}</span><span class="stretch-chevron">${CHEV}</span></summary><p>${esc(g.s)}</p>${rows}</details>`}else h+=g.id==="w"?rows:`<div class="grp"><p><b>${esc(g.t)}</b>${esc(g.s)}</p>${rows}</div>`});
   h+=`<div class="foot"><button id="clear">Clear this day</button></div>`;
   return h}
 function dayCta(){const d=V.day,w=V.week,log=getLog(w,d),all=flat(d),i=all.findIndex(x=>{if(x.optional)return false;const[a,b]=stOf(x,w,d);return a<b});
-  if(log?.t1)return`<button class="go ghost" data-ent="0">Workout done · ${Math.round((log.t1-log.t0)/60000)} min</button>`;
+  if(i<0&&log?.t1)return`<button class="go ghost" data-back="home">${CHECK}Workout complete · ${Math.round((log.t1-log.t0)/60000)} min</button>`;
   if(i<0&&log?.t0)return`<button class="go" id="finish">${CHECK}Finish workout</button>`;
+  if(i<0&&PLAN[d])return`<button class="go ghost" data-back="home">${CHECK}Workout complete</button>`;
   return`<button class="go" data-ent="${Math.max(0,i)}">${PLAY}${log?.t0?"Continue workout":"Start workout now"}</button>`}
 
 function lastHint(i,e){if(V.week<2)return"";if(armChoice(V.week,V.day,i))return armHint(V.week,V.day,i);if(armChoice(V.week-1,V.day,i))return"";const prev=getLog(V.week-1,V.day);const ps=prev?.sets?.[i];if(!ps)return"";
@@ -528,14 +531,16 @@ function exView(){const all=flat(V.day),x=all[V.ent]||all[0];if(!x)return dayVie
   if(x.t==="w"){const e=x.e;h+=`<span>${e[1]} set${e[1]===1?"":"s"}</span><span>${esc(e[6]||range(e)+" reps")}</span><span>${e[4]==="—"?"Full power":"RIR "+esc(e[4])}</span><span>Rest ${mmss(restOf(e,x.i))}</span>`}
   else{const[n,txt]=w<=2?x.it.a:x.it.b;h+=`${n>1?`<span>${n} sets</span>`:""}<span>${esc(txt)}</span>${x.it.rest?`<span>Rest ${mmss(x.it.rest)}</span>`:""}`}
   h+=`</div>`;const hint=x.t==="w"?lastHint(x.i,x.e):"";if(hint)h+=`<p class="hint">${esc(hint)}</p>`;
-  if(x.optional)h+=armVariantPicker(w,V.day,x.i);
+  if(x.t==="w"&&x.optional)h+=armVariantPicker(w,V.day,x.i);
+  if(isStretch(x))h+=`<p class="completion-note">Optional stretching · does not affect workout completion.</p>`;
   h+=`<div id="sets">${setsHTML(x)}</div>`;
   if(x.t==="w")h+=`<p class="note">${armChoice(w,V.day,x.i)?"Record both arms using actual values. The rest timer starts after both are logged. Grey numbers are your previous comparable set.":"Grey numbers are last week’s. Tick a set and the rest timer starts."}</p>`;
   h+=howCards(nm,x.t==="w"&&x.e[5]?TIPS[x.e[5]]:"",x.t==="d"?x.it.tip:(armChoice(w,V.day,x.i)?.tip||""));
   return h}
-function exCta(){const all=flat(V.day),nx=all[V.ent+1];
-  return nx?`<button class="sq" data-ent="${Math.max(0,V.ent-1)}" aria-label="Previous exercise"${V.ent?"":" disabled style=\"opacity:.4\""}>${BACK}</button><button class="go" data-ent="${V.ent+1}">Next: ${esc(nameOf(nx).replace(/ \(.*\)$/,""))}</button>`
-    :`<button class="sq" data-ent="${Math.max(0,V.ent-1)}" aria-label="Previous exercise">${BACK}</button><button class="go" data-back="day">${CHECK}Back to the workout</button>`}
+function exCta(){const all=flat(V.day),cur=all[V.ent],onStretch=isStretch(cur),next=all[V.ent+1],prev=all[V.ent-1];
+  const nx=next&&isStretch(next)===onStretch?next:null,hasPrev=!!prev&&isStretch(prev)===onStretch;
+  const back=`<button class="sq" data-ent="${Math.max(0,V.ent-1)}" aria-label="Previous exercise"${hasPrev?"":" disabled style=\"opacity:.4\""}>${BACK}</button>`;
+  return back+(nx?`<button class="go" data-ent="${V.ent+1}">Next: ${esc(nameOf(nx).replace(/ \(.*\)$/,""))}</button>`:`<button class="go" data-back="day">${CHECK}Back to the workout</button>`)}
 
 /* exercise library */
 let LIB=null;
@@ -554,7 +559,7 @@ function libView(){return`<header class="page-head"><h1>Exercises</h1><p>Find a 
 function libxView(){const o=libList().find(z=>z.n===V.lib);if(!o)return libView();
   let h=`<div class="bar"><button class="gbtn back" data-back="lib" aria-label="Back to exercises">${BACK}</button></div>${stage(o.n)}<h1 class="xt1">${esc(o.n)}</h1>`;
   if(o.on.length)h+=`<div class="on">${o.on.map(([d,b,k])=>`<button data-pd="${d}" data-pb="${b}" data-pk="${k}">${b==="a"?"Week 4 · ":""}${DAYNAME[d]} · ${esc(PLAN[d]?PLAN[d].n:"Rest")}</button>`).join("")}</div>`;
-  else h+=`<p class="mute" style="margin:0">After every workout, in the stretch list.</p>`;
+  else h+=`<p class="mute" style="margin:0">Optional post-workout stretching, in the separate stretch list.</p>`;
   const it=[...COPEN,...RECOV,...Object.values(PRE).flatMap(p=>p.items)].find(z=>z.n===o.n);
   const sk=DAYS.map(([d])=>PLAN[d]?.ex.find(e=>e[0]===o.n)).find(Boolean);
   return h+howCards(o.n,sk&&sk[5]?TIPS[sk[5]]:"",it?.tip||Object.values(ARM_OPTIONS).flat().find(v=>v.name===o.n)?.tip||"")}
@@ -622,7 +627,7 @@ document.addEventListener("click",e=>{
   const pl=e.target.closest(".pill");
   if(pl){const log=getLog(V.week,V.day,true);log.dr=log.dr||{};const arr=log.dr[pl.dataset.key]=log.dr[pl.dataset.key]||[];const x=+pl.dataset.s;
     for(let q=0;q<+pl.dataset.n;q++)arr[q]=!!arr[q];arr[x]=!arr[x];
-    if(arr[x]){if(!log.t0)log.t0=Date.now();if(!S.start){S.start=ymd(mondayOf(new Date()));touchSettings()}if(+pl.dataset.rest>0)startRest(+pl.dataset.rest)}
+    if(arr[x]){if(!pl.dataset.key.startsWith("m-")){if(!log.t0)log.t0=Date.now();if(!S.start){S.start=ymd(mondayOf(new Date()));touchSettings()}}if(+pl.dataset.rest>0)startRest(+pl.dataset.rest)}
     touchLog(log);refresh();return}
   const id=e.target.closest("button")?.id;
   if(id==="bk-download"){downloadBackup();$("bk-msg").textContent="Save the downloaded JSON to Files or another private location.";return}

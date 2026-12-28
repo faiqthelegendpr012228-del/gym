@@ -24,3 +24,10 @@ was erased, restore from a separately saved backup.
 
 Keep the optional sets controlled, stop with reps in reserve, and skip them
 if fatigue or discomfort occurs.
+
+## Workout completion
+
+All original strength, abdominal/core and training drills are required.
+The 12-minute post-workout stretching routine is displayed separately as an
+optional expandable section, and no stretch can prevent a day from being
+marked complete. Stretch history remains in the original log format.
